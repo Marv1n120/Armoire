@@ -9,8 +9,9 @@ Nutzer fügt Produktlink ein. Server lädt die Seite und liest in dieser Reihenf
 ## 3. KI-Assistent unten rechts
 Schwebender Button, öffnet Chat-Panel. Kennt den Schrank (Teile, Farben, Stil-Inspos, Wetter) als Kontext. Kann: Outfit für Anlass und Wetter vorschlagen, Farbberatung, Inspo analysieren, "was passt zu diesem Teil", Teile im Netz suchen (Links), Teile zur Wunschliste hinzufügen, Ausmisten-Vorschläge. Antworten mit Teile-Karten aus dem Schrank. Läuft über `/chat`.
 
-## 4. Konten und Sync (Supabase, Region Frankfurt)
-E-Mail-Login (Magic Link) plus Apple/Google. Tabellen: items, outfits, insp, wish, settings, alle mit Row Level Security (`user_id = auth.uid()`). Bilder in Supabase Storage statt base64 im State. Migration: lokale IndexedDB-Daten beim ersten Login hochladen. Offline-first beibehalten, Sync im Hintergrund.
+## 4. Konten und Sync (Supabase, Region Frankfurt) – Grundgerüst fertig (05.12.2026), siehe CLAUDE.md und SUPABASE.md
+Umgesetzt: E-Mail-Code-Login, eine Tabelle `records` statt einzelner Tabellen, Bilder im Storage, Migration beim ersten Login, offline-first, Wünsche & Vorschläge in Tabelle `feedback` mit Admin-Ansicht. Offen: Apple/Google-Login, eigener E-Mail-Versand.
+Ursprünglicher Plan: E-Mail-Login (Magic Link) plus Apple/Google. Tabellen: items, outfits, insp, wish, settings, alle mit Row Level Security (`user_id = auth.uid()`). Bilder in Supabase Storage statt base64 im State. Migration: lokale IndexedDB-Daten beim ersten Login hochladen. Offline-first beibehalten, Sync im Hintergrund.
 
 ## 5. Veröffentlichen für andere
 Hosting (Netlify/Cloudflare Pages), eigene Domain, Impressum, Datenschutz, Cookie-Hinweis, Konto löschen und Daten exportieren (DSGVO). Shop-Fotos in einer öffentlichen App sind urheberrechtlich heikel: vor dem Start prüfen lassen (keine Rechtsberatung von Claude).
