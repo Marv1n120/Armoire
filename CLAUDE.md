@@ -3,7 +3,7 @@
 Besitzer: Marvin. Sprache der App und aller Antworten: Deutsch. Mobile-first, wird als PWA auf den Handy-Startbildschirm gelegt.
 
 ## Technik
-- Eine Datei: `index.html` (HTML, CSS, Vanilla JS, kein Build). Zusatz: `manifest.json`, `sw.js`, `icon.svg`.
+- Eine Datei: `index.html` (HTML, CSS, Vanilla JS, kein Build). Zusatz: `manifest.json`, `sw.js`, `icon.svg`, `config.js` (Supabase-Zugang), `vendor/supabase.js` (supabase-js 2.120.0 UMD, lokal statt CDN, damit offline gecacht), `supabase/*.sql`.
 - Zustand: Objekt `S`, gespeichert in IndexedDB (db "kl", store "kv", key "state"). Bilder als base64-Data-URLs (verkleinert per Canvas `shrink`).
 - UI: Event-Delegation über `data-a` / `data-v`, Handler in der Map `H`. Tabs: schrank, swipe (Outfits), me (Anprobe), insp, wish. Menü "···" für Extras und Einstellungen.
 - Theme: `data-theme` + CSS-Variablen. Hell = "Atelier" (Prada-clean), Dunkel = "Gold Haze". Ein einziger Umschalter, der den aktuellen Modus zeigt, kein "Auto".
@@ -25,7 +25,6 @@ Open-Meteo, ohne API-Key: Geocoding (`wfetch`), Forecast (`wapply`), Standort (`
 ## Bekannte Lücken
 - `claude.use("sample")` (Bilderkennung `det0`, `find`, Teil-Erkennung beim Upload) existiert nur auf claude.ai. Hier liefert die Shim `null` und die App fragt dann nach manueller Eingabe. Ersatz: kleines Backend mit Anthropic-API (Key nie im Frontend).
 - Freistellung wurde nur mit synthetischen Bildern getestet (IoU 0.97 bis 0.999), echte Fotos sind offen.
-- Kein Konto, keine Synchronisation zwischen Geräten.
 Siehe ROADMAP.md.
 
 ## Nächste Aufträge von Marvin (Stand 05.12.2026)
@@ -41,3 +40,16 @@ Getestet mit Playwright (Chromium, 390x800, Netz gestellt): alle Tabs und Untera
 Behobene Fehler: Textfeld Marke/Ort löste beim Verlassen ein Re-Render aus und der nächste Tipp ging verloren (Größe/Chip wurde nicht gesetzt). Regenjacke wurde bei Regen ignoriert. "Mein Standort" zeigte alten Ortsnamen. Wetter-Panel blieb nach "Live abrufen" offen. Toggle-Zeilen brachen um.
 Toter Code, kann gelöscht werden: alter `pack()` samt `pk*`-Handlern, alte Wunschansicht in `render()` (ersetzt durch `wishView`), Handler `sz`, `cutoutOld`.
 Nicht testbar ohne echtes Gerät/Netz: echte Fotos fürs Freistellen, echtes Open-Meteo, iOS-Teilen-Dialog, Vinted-App-Link, Homescreen-Installation.
+
+## Konten und Sync (Supabase, gebaut 05.12.2026)
+Anleitung für Marvin: SUPABASE.md. Marvin arbeitet nur am iPad: jeden Schritt, den er selbst machen muss, einzeln und einfach erklären.
+- Login per E-Mail-Code (`signInWithOtp` + `verifyOtp`), bewusst kein Magic Link: auf iOS öffnet der Link Safari statt der Homescreen-PWA. E-Mail-Vorlagen müssen `{{ .Token }}` enthalten.
+- Offline-first: IndexedDB bleibt die Hauptquelle, Bilder lokal weiter als base64. `save()` ruft `cloudDirty()` (1,5 s entprellt) → `markDirty()` → `sync()`.
+- Cloud: Tabelle `records` (user_id, kind, id, data jsonb, deleted, updated_at), ein Eintrag pro Teil (`items/<id>`), Inspo (`insp/<id>`, ids werden ergänzt), Wunsch (`wish/<id>`) und pro übrigem Schlüssel von `S` (`k/<name>`). Nicht synchron: `LOCAL_ONLY` (user, sel, fbd, fb).
+- Bilder: alle `data:image/…`-Strings werden beim Hochladen in Storage-Bucket `bilder` unter `<uid>/<sha256>.<ext>` gelegt und in der DB durch `sbimg:<pfad>` ersetzt; beim Holen wieder in data-URLs gewandelt.
+- Abgleich: erst holen (`updated_at > cur`, 60 s Überlappung), dann senden. Änderungserkennung per Hash (`hsh`, `stab` für jsonb-Schlüsselreihenfolge), Zustand in IndexedDB-Key `sync` (`CL.M`: uid, cur, h, rh, mt, up). Konflikt: spätere Änderung gewinnt (`mt` lokal vs. `updated_at`), beim ersten Abgleich eines Geräts gewinnt die Cloud.
+- Kontowechsel auf einem Gerät: Rückfrage, dann werden lokale Daten des alten Kontos ersetzt. Abmelden lässt Daten lokal.
+- Wünsche & Vorschläge: lokal in `S.fb` vorgemerkt, gesendet per RPC `send_feedback` (dedupliziert über client_id, Server setzt user_id/E-Mail, max. 30/Std. pro Konto). Ohne `config.js` alter Weg (GitHub-Issue/Mail).
+- Admin: Tabelle `admins`, Funktion `is_admin()`. Ansicht `tab="adm"` (`admView`), Knopf "Wünsche ansehen" in den Einstellungen. Admin eintragen mit `supabase/admin.sql`.
+- Getestet: SQL gegen Postgres 16 mit nachgebautem auth/storage (RLS, Admin, Duplikate, anonym). App mit Playwright und Supabase-Attrappe: zwei Geräte, Bilder, Ändern/Löschen, offline weiterarbeiten, Konflikt, Feedback offline/anonym, Admin, Kontowechsel, Offline-Neustart mit Service Worker. Gegen echtes Supabase noch nicht getestet (kein Netz in der Sandbox).
+- Offen: eigener E-Mail-Versand (SMTP, z. B. Resend) bevor andere Nutzer kommen; Apple/Google-Login; Konto löschen und Daten exportieren (DSGVO); verwaiste Bilder im Storage aufräumen; Hosting (wo läuft die App für Marvin?).
