@@ -109,3 +109,19 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on public.records to authenticated;
 grant select, update, delete on public.feedback to authenticated;
 grant select on public.admins to authenticated;
+
+-- 6. Konto löschen (DSGVO): löscht Konto und Einträge, Feedback wird anonymisiert.
+-- Mit p_check = true wird nichts gelöscht: so prüft die App vorher, ob alles eingerichtet ist.
+create or replace function public.delete_my_account(p_check boolean default false) returns boolean
+language plpgsql security definer set search_path = public, auth as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'Nicht angemeldet'; end if;
+  if p_check then return true; end if;
+  update public.feedback set user_id = null, email = null where user_id = uid;
+  delete from public.records where user_id = uid;
+  delete from auth.users where id = uid;
+  return true;
+end $$;
+revoke all on function public.delete_my_account(boolean) from public, anon;
+grant execute on function public.delete_my_account(boolean) to authenticated;
