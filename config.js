@@ -3,5 +3,13 @@
 // Diese beiden Werte dürfen öffentlich sein. Den "Secret key" / "service_role" NIE hier eintragen!
 window.ARMOIRE_CFG = {
   url: "https://oguqbnggfoddmdeeyiym.supabase.co",
-  key: "sb_publishable_xGv7DkVj8iMQCAKCqBOlTQ_C_7VxcWp"
+  key: "sb_publishable_xGv7DkVj8iMQCAKCqBOlTQ_C_7VxcWp",
+  // Impressum (Pflicht, sobald andere die App nutzen). Zwischen die Anführungszeichen schreiben.
+  // Die E-Mail ist öffentlich sichtbar: am besten eine eigene Adresse nur für die App nehmen.
+  legal: {
+    name: "",
+    strasse: "",
+    ort: "",
+    mail: ""
+  }
 };

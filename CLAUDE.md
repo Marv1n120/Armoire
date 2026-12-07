@@ -33,12 +33,12 @@ Details in ROADMAP.md Punkt 1 bis 4: Link-Import mit allen Produktfotos statt ei
 ## Update 05.12.2026 (zweiter Stand)
 - Vinted verkaufen: an jedem Teil "verkaufen" (`sell`, `sellView`, `slg`). Zustand wählen, Titel und Beschreibung werden erzeugt und sind editierbar, Kopier-Knöpfe (`cp`), "Foto speichern" (weißer Grund, JPEG, `jpgOf`), Link `https://www.vinted.de/items/new` (öffnet die App, wenn das Handy Vinted-Links der App zuordnet), "Als verkauft entfernen".
 - Packliste neu (`tripView`, `tgen`, `tdecide`, Zustand `S.trip`): Reiseziel, Von/Bis, Aktivitäten (Chips `ACTS` plus Stichwörter aus "Besonderes" `KW`), Wetter vom Reiseziel über Open-Meteo (`tripWx`, bis 15 Tage voraus, sonst manuelle Wetterwahl), dann Outfits per Swipe (rechts = Koffer, links = raus, Ziel = Anzahl Tage, max. 10), daraus die abhakbare Packliste samt Outfits, Teilen. Aktivität → Filter in `ACT` (Anlass-Tags `occ`, Hosen/Schuhe/Jacken-Regeln). Der alte `pack()` ist ungenutzt und kann gelöscht werden.
-- Noch offen: Besonderes mit KI statt Stichwörtern deuten (Assistent-Backend), Packliste um Unterwäsche/Socken/Kulturbeutel ergänzbar machen.
+- Noch offen: Besonderes mit KI statt Stichwörtern deuten (Assistent-Backend, KI ist aus).
 
 ## QA-Stand 05.12.2026
 Getestet mit Playwright (Chromium, 390x800, Netz gestellt): alle Tabs und Unteransichten, 301 Bedienelemente einzeln angeklickt ohne JS-Fehler, Upload (Boden, weißer Grund, PNG), Drehen/Zurücksetzen, Hintergrundmodi, Speichern/Bearbeiten, Filter, Swipe per Knopf und Ziehen, Wunschliste, Inspos, Anprobe, Backup-Roundtrip, Einstellungen, Theme, Wetter (Live, Standort, manuell), Verkaufen, Reise-Packliste inkl. manueller Wetterwahl. Testskripte nicht im Projekt.
 Behobene Fehler: Textfeld Marke/Ort löste beim Verlassen ein Re-Render aus und der nächste Tipp ging verloren (Größe/Chip wurde nicht gesetzt). Regenjacke wurde bei Regen ignoriert. "Mein Standort" zeigte alten Ortsnamen. Wetter-Panel blieb nach "Live abrufen" offen. Toggle-Zeilen brachen um.
-Toter Code, kann gelöscht werden: alter `pack()` samt `pk*`-Handlern, alte Wunschansicht in `render()` (ersetzt durch `wishView`), Handler `sz`, `cutoutOld`.
+Toter Code (alter `pack()`, `pk*`-Handler, alte Wunschansicht, Handler `sz`, `cutoutOld`, `brandRow`) wurde am 07.12.2026 gelöscht.
 Nicht testbar ohne echtes Gerät/Netz: echte Fotos fürs Freistellen, echtes Open-Meteo, iOS-Teilen-Dialog, Vinted-App-Link, Homescreen-Installation.
 
 ## Konten und Sync (Supabase, gebaut 05.12.2026)
@@ -53,7 +53,7 @@ Anleitung für Marvin: SUPABASE.md. Marvin arbeitet nur am iPad: jeden Schritt, 
 - Admin: Tabelle `admins`, Funktion `is_admin()`. Ansicht `tab="adm"` (`admView`), Knopf "Wünsche ansehen" in den Einstellungen. Admin eintragen mit `supabase/admin.sql`.
 - Live seit 07.12.2026 (Projekt oguqbnggfoddmdeeyiym, Frankfurt): Anmelden, Sync iPad/iPhone und Admin laufen. Wichtig: Neue Supabase-Projekte geben Tabellen nicht automatisch für die Data API frei, daher explizite GRANTs am Ende von setup.sql (ohne sie: "Abgleich fehlgeschlagen").
 - Getestet: SQL gegen Postgres 16 mit nachgebautem auth/storage (RLS, Admin, Duplikate, anonym). App mit Playwright und Supabase-Attrappe: zwei Geräte, Bilder, Ändern/Löschen, offline weiterarbeiten, Konflikt, Feedback offline/anonym, Admin, Kontowechsel, Offline-Neustart mit Service Worker. Gegen echtes Supabase noch nicht getestet (kein Netz in der Sandbox).
-- Offen: eigener E-Mail-Versand (SMTP, z. B. Resend) bevor andere Nutzer kommen; Apple/Google-Login; Konto löschen und Daten exportieren (DSGVO); verwaiste Bilder im Storage aufräumen; Hosting: GitHub Pages aus main.
+- Offen: eigener E-Mail-Versand (SMTP, z. B. Resend) bevor andere Nutzer kommen; Apple/Google-Login; Hosting: GitHub Pages aus main.
 - GitHub-Push aus Claude-Sitzungen scheiterte (403, Claude-App ohne Zugriff aufs Repo). Marvin lädt Dateien selbst per "Add files via upload" hoch; Unterordner vorher per "Create new file" mit `ordner/platzhalter.txt` anlegen.
 
 ## Update 07.12.2026
@@ -77,3 +77,12 @@ Teil antippen (Foto oder Name) öffnet Bearbeiten. Farbe, Größe, Marke als dre
 - Wunschliste: "Gekauft: in den Schrank" (`wbuy`): mit Link → Link-Import startet automatisch (`imp.wi`), sonst mit Wunschfoto → Formular, sonst Galerie (`wbuyNext`). Beim Speichern (`ok`) wird der Wunsch abgehakt (`pend.wid`, `w.got`).
 - Link-Import: "Link aus dem Shop" liest die Zwischenablage sofort und lädt, wenn ein Link drin ist. Teilen-Ziel: `manifest.json` `share_target` (nur Android/Chrome; iOS unterstützt das für Homescreen-Apps nicht), `shareIn()` liest `?url=`/`?text=`.
 - Getestet mit Playwright, Supabase- und KI-Attrappe (ki.js) und der Funktion gegen eine nachgebaute Claude-API (Anfrageform geprüft), SQL gegen Postgres 16. Gegen die echte Claude-API noch nicht getestet.
+
+## Datenschutz, Konto löschen, Aufräumen (gebaut 07.12.2026)
+- Konto löschen (`ddel`): nur online, Rückfrage plus Eingabe "LÖSCHEN". Ablauf: RPC `delete_my_account(p_check:true)` prüft, ob `supabase/konto.sql` ausgeführt ist (sonst Hinweis, nichts gelöscht) → alle Dateien unter `<uid>/` im Bucket löschen (`delAllFiles`, Storage-API, weil neue Supabase-Projekte direktes SQL-DELETE auf storage.objects sperren) → `delete_my_account()` löscht records und auth.users, Feedback bleibt anonym → abmelden, `wipeLocal()` (S auf Standard, localStorage Session und `armoire-ki`), Sync-Meta neu.
+- Meine Daten herunterladen (`dexp`): erst Abgleich, dann JSON `armoire-meine-daten-<datum>.json` mit Konto (id, E-Mail), `daten` (= S, Bilder als data-URL) und Assistent-Verlauf.
+- Fotos aufräumen (`imgGC`): nach erfolgreichem Abgleich ohne offene Änderungen, höchstens alle 3 Tage (`CL.M.gc`). Sammelt alle `sbimg:`-Pfade aus nicht gelöschten records (seitenweise `range`), listet den Ordner im Bucket und löscht unbenutzte Dateien, die älter als 24 Std. sind.
+- Datenschutz & Impressum: Ansicht `tab="legal"` (`legalView`), Links unten in den Einstellungen, im Konto-Bereich und am Login. Impressumsdaten aus `config.js` → `legal: {name, strasse, ort, mail}`, leer = "Angaben folgen". KI-Abschnitt erscheint nur mit `kiOn()`. Text ist kein Rechtsrat.
+- Schriften lokal in `fonts/` (Fontsource, OFL) statt Google Fonts. Service-Worker-Cache `armoire-v5`.
+- Packliste: Abschnitt "Außerdem einpacken" (`PX`, `S.packx`, synchron): Unterwäsche und Socken je Tag, Kulturbeutel, eigene Einträge mit Anzahl ("2 Badehosen", `tpxa`), entfernen `tpxr`, abhaken über `tpc` mit `x:<id>`.
+- Getestet mit Playwright und Supabase-Attrappe (Löschen inkl. fehlender SQL, offline, falsches Wort, zweites Gerät; Export; Aufräumen inkl. 24-Std.-Schutz und 3-Tage-Takt; Datenschutzseite; Packliste) und konto.sql gegen Postgres 16.
