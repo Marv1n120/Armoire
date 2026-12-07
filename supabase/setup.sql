@@ -103,3 +103,9 @@ create policy "bilder_insert" on storage.objects for insert to authenticated
   with check (bucket_id = 'bilder' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "bilder_delete" on storage.objects for delete to authenticated
   using (bucket_id = 'bilder' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 5. Freigaben für die App (neue Supabase-Projekte geben Tabellen nicht mehr automatisch frei).
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.records to authenticated;
+grant select, update, delete on public.feedback to authenticated;
+grant select on public.admins to authenticated;
