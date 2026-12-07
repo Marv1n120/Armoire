@@ -38,7 +38,7 @@ Hinweis: Die E-Mail-Vorlagen lassen sich ohne eigenen E-Mail-Versand nicht ände
    Selbst machen: auf GitHub die Datei `config.js` öffnen, Stift-Symbol (**Edit**), die beiden Werte zwischen die Anführungszeichen setzen, **Commit changes**.
 
 ## Schritt 6: Konto anlegen und anmelden
-1. App öffnen, oben rechts **···**, dann **Einstellungen**.
+1. App öffnen, oben rechts **···**, dann **Konto**.
 2. Unter **Konto** deine E-Mail und ein Passwort (mind. 8 Zeichen) eingeben, **Neues Konto** tippen.
 3. In deinem Postfach kommt eine E-Mail von Supabase ("Confirm your signup"). Tippe auf den Link darin. Er öffnet Safari, das ist richtig so.
 4. Zurück in die App, E-Mail und Passwort eingeben, **Anmelden**. Alles, was schon auf dem iPad ist, wird jetzt hochgeladen.
@@ -49,7 +49,7 @@ Hinweis: Die E-Mail-Vorlagen lassen sich ohne eigenen E-Mail-Versand nicht ände
 2. In Supabase **SQL Editor**, oben **+** (neue Abfrage), einfügen.
 3. Im Text `DEINE-EMAIL` durch deine E-Mail ersetzen (die Anführungszeichen bleiben).
 4. **Run**. Unten muss deine E-Mail erscheinen.
-5. In der App: Einstellungen öffnen, **Jetzt abgleichen** tippen. Jetzt erscheint **Wünsche ansehen**.
+5. In der App: oben rechts **···**, dann **Konto** öffnen, **Jetzt abgleichen** tippen. Jetzt erscheint **Wünsche ansehen**.
 
 Alternative ohne App: In Supabase links **Table Editor**, Tabelle **feedback**. Da stehen alle Nachrichten.
 
@@ -66,7 +66,7 @@ Damit Nutzer ihr Konto in der App selbst löschen können (Pflicht laut Datensch
 Die Angaben sind öffentlich sichtbar (so will es das Gesetz). Nimm für `mail` am besten eine eigene Adresse nur für die App.
 
 ## Gut zu wissen
-- **Offline:** Die App funktioniert ohne Internet weiter. Änderungen werden übertragen, sobald wieder Netz da ist. In den Einstellungen steht, ob noch etwas wartet.
+- **Offline:** Die App funktioniert ohne Internet weiter. Änderungen werden übertragen, sobald wieder Netz da ist. Unter ··· › Konto steht, ob noch etwas wartet.
 - **Zwei Geräte ändern dasselbe Teil:** Die spätere Änderung gewinnt.
 - **E-Mail-Grenze:** Supabase verschickt von sich aus nur wenige E-Mails pro Stunde und nur an Mitglieder deines Supabase-Teams (Bestätigung und Passwort vergessen). Für dich zum Testen reicht das. Bevor andere Leute sich anmelden, brauchen wir einen eigenen E-Mail-Versand (z. B. Resend, kostenlos für kleine Mengen). Sag Bescheid, dann erkläre ich das.
 - **Kosten:** Der Gratis-Tarif reicht für den Anfang (500 MB Datenbank, 1 GB Bilder). Fotos gelöschter Teile räumt die App alle paar Tage selbst auf. Gratis-Projekte werden nach 7 Tagen ohne Nutzung pausiert und lassen sich im Dashboard mit einem Tipp wieder starten.
