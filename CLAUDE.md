@@ -83,6 +83,10 @@ Teil antippen (Foto oder Name) öffnet Bearbeiten. Farbe, Größe, Marke als dre
 - Meine Daten herunterladen (`dexp`): erst Abgleich, dann JSON `armoire-meine-daten-<datum>.json` mit Konto (id, E-Mail), `daten` (= S, Bilder als data-URL) und Assistent-Verlauf.
 - Fotos aufräumen (`imgGC`): nach erfolgreichem Abgleich ohne offene Änderungen, höchstens alle 3 Tage (`CL.M.gc`). Sammelt alle `sbimg:`-Pfade aus nicht gelöschten records (seitenweise `range`), listet den Ordner im Bucket und löscht unbenutzte Dateien, die älter als 24 Std. sind.
 - Datenschutz & Impressum: Ansicht `tab="legal"` (`legalView`), Links unten in den Einstellungen, im Konto-Bereich und am Login. Impressumsdaten aus `config.js` → `legal: {name, strasse, ort, mail}`, leer = "Angaben folgen". KI-Abschnitt erscheint nur mit `kiOn()`. Text ist kein Rechtsrat.
-- Schriften lokal in `fonts/` (Fontsource, OFL) statt Google Fonts. Service-Worker-Cache `armoire-v5`.
+- Schriften lokal in `fonts/` (Fontsource, OFL) statt Google Fonts. Service-Worker-Cache `armoire-v6`.
 - Packliste: Abschnitt "Außerdem einpacken" (`PX`, `S.packx`, synchron): Unterwäsche und Socken je Tag, Kulturbeutel, eigene Einträge mit Anzahl ("2 Badehosen", `tpxa`), entfernen `tpxr`, abhaken über `tpc` mit `x:<id>`.
 - Getestet mit Playwright und Supabase-Attrappe (Löschen inkl. fehlender SQL, offline, falsches Wort, zweites Gerät; Export; Aufräumen inkl. 24-Std.-Schutz und 3-Tage-Takt; Datenschutzseite; Packliste) und konto.sql gegen Postgres 16.
+
+## Fix 07.12.2026 (abends)
+- iPhone-Startbildschirm: Untere Leiste rutschte auf kurzen Seiten (Outfits, Anprobe) nach oben. Ursache: iOS-Fehler bei `black-translucent`, die Seite ist dort um die Statusleiste zu kurz. Fix: `html{min-height:calc(100% + env(safe-area-inset-top))}`.
+- Start abgesichert: `render()` ist jetzt ein Wrapper um `render0()` mit `fixS()` (fehlende Felder an Teilen ergänzen) und try/catch; Fehler erscheinen als Karte "Da ist etwas schiefgelaufen" mit Meldung. Vorher konnte ein Anzeigefehler beim Start `cloudInit()` verhindern, dann stand in den Einstellungen "Konten werden gerade eingerichtet".
