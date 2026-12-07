@@ -53,7 +53,8 @@ Anleitung für Marvin: SUPABASE.md. Marvin arbeitet nur am iPad: jeden Schritt, 
 - Admin: Tabelle `admins`, Funktion `is_admin()`. Ansicht `tab="adm"` (`admView`), Knopf "Wünsche ansehen" in den Einstellungen. Admin eintragen mit `supabase/admin.sql`.
 - Live seit 07.12.2026 (Projekt oguqbnggfoddmdeeyiym, Frankfurt): Anmelden, Sync iPad/iPhone und Admin laufen. Wichtig: Neue Supabase-Projekte geben Tabellen nicht automatisch für die Data API frei, daher explizite GRANTs am Ende von setup.sql (ohne sie: "Abgleich fehlgeschlagen").
 - Getestet: SQL gegen Postgres 16 mit nachgebautem auth/storage (RLS, Admin, Duplikate, anonym). App mit Playwright und Supabase-Attrappe: zwei Geräte, Bilder, Ändern/Löschen, offline weiterarbeiten, Konflikt, Feedback offline/anonym, Admin, Kontowechsel, Offline-Neustart mit Service Worker. Gegen echtes Supabase noch nicht getestet (kein Netz in der Sandbox).
-- Offen: eigener E-Mail-Versand (SMTP, z. B. Resend) bevor andere Nutzer kommen; Apple/Google-Login; Hosting: GitHub Pages aus main.
+- E-Mail-Versand: eigenes SMTP über ein Gmail-Konto nur für die App (App-Passwort, smtp.gmail.com:465), eingerichtet und getestet am 07.12.2026 (Passwort-vergessen-Mail kam an). Yahoo bot kein App-Passwort an. Mail-Vorlagen sind noch Supabase-Standard (englisch).
+- Offen: Mail-Vorlagen auf Deutsch; Apple/Google-Login. Hosting: GitHub Pages aus main.
 - GitHub-Push aus Claude-Sitzungen scheiterte (403, Claude-App ohne Zugriff aufs Repo). Marvin lädt Dateien selbst per "Add files via upload" hoch; Unterordner vorher per "Create new file" mit `ordner/platzhalter.txt` anlegen.
 
 ## Update 07.12.2026
