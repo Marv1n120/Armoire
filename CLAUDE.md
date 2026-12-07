@@ -43,7 +43,7 @@ Nicht testbar ohne echtes Gerät/Netz: echte Fotos fürs Freistellen, echtes Ope
 
 ## Konten und Sync (Supabase, gebaut 05.12.2026)
 Anleitung für Marvin: SUPABASE.md. Marvin arbeitet nur am iPad: jeden Schritt, den er selbst machen muss, einzeln und einfach erklären.
-- Login per E-Mail-Code (`signInWithOtp` + `verifyOtp`), bewusst kein Magic Link: auf iOS öffnet der Link Safari statt der Homescreen-PWA. E-Mail-Vorlagen müssen `{{ .Token }}` enthalten.
+- Login per E-Mail und Passwort (`signUp` mit Bestätigungs-Mail, `signInWithPassword`, `resetPasswordForEmail` → Event `PASSWORD_RECOVERY` → `CL.step="newpw"` → `updateUser`). Erst war E-Mail-Code (OTP) gebaut, aber Supabase erlaubt das Ändern der Mail-Vorlagen (für `{{ .Token }}`) nur mit eigenem SMTP, und Magic Links öffnen auf iOS Safari statt der Homescreen-PWA. Mit eigenem SMTP wäre Code-Login wieder möglich. Site URL in Supabase: https://marv1n120.github.io/Armoire/ (GitHub Pages).
 - Offline-first: IndexedDB bleibt die Hauptquelle, Bilder lokal weiter als base64. `save()` ruft `cloudDirty()` (1,5 s entprellt) → `markDirty()` → `sync()`.
 - Cloud: Tabelle `records` (user_id, kind, id, data jsonb, deleted, updated_at), ein Eintrag pro Teil (`items/<id>`), Inspo (`insp/<id>`, ids werden ergänzt), Wunsch (`wish/<id>`) und pro übrigem Schlüssel von `S` (`k/<name>`). Nicht synchron: `LOCAL_ONLY` (user, sel, fbd, fb).
 - Bilder: alle `data:image/…`-Strings werden beim Hochladen in Storage-Bucket `bilder` unter `<uid>/<sha256>.<ext>` gelegt und in der DB durch `sbimg:<pfad>` ersetzt; beim Holen wieder in data-URLs gewandelt.
@@ -52,4 +52,5 @@ Anleitung für Marvin: SUPABASE.md. Marvin arbeitet nur am iPad: jeden Schritt, 
 - Wünsche & Vorschläge: lokal in `S.fb` vorgemerkt, gesendet per RPC `send_feedback` (dedupliziert über client_id, Server setzt user_id/E-Mail, max. 30/Std. pro Konto). Ohne `config.js` alter Weg (GitHub-Issue/Mail).
 - Admin: Tabelle `admins`, Funktion `is_admin()`. Ansicht `tab="adm"` (`admView`), Knopf "Wünsche ansehen" in den Einstellungen. Admin eintragen mit `supabase/admin.sql`.
 - Getestet: SQL gegen Postgres 16 mit nachgebautem auth/storage (RLS, Admin, Duplikate, anonym). App mit Playwright und Supabase-Attrappe: zwei Geräte, Bilder, Ändern/Löschen, offline weiterarbeiten, Konflikt, Feedback offline/anonym, Admin, Kontowechsel, Offline-Neustart mit Service Worker. Gegen echtes Supabase noch nicht getestet (kein Netz in der Sandbox).
-- Offen: eigener E-Mail-Versand (SMTP, z. B. Resend) bevor andere Nutzer kommen; Apple/Google-Login; Konto löschen und Daten exportieren (DSGVO); verwaiste Bilder im Storage aufräumen; Hosting (wo läuft die App für Marvin?).
+- Offen: eigener E-Mail-Versand (SMTP, z. B. Resend) bevor andere Nutzer kommen; Apple/Google-Login; Konto löschen und Daten exportieren (DSGVO); verwaiste Bilder im Storage aufräumen; Hosting: GitHub Pages aus main.
+- GitHub-Push aus Claude-Sitzungen scheiterte (403, Claude-App ohne Zugriff aufs Repo). Marvin lädt Dateien selbst per "Add files via upload" hoch; Unterordner vorher per "Create new file" mit `ordner/platzhalter.txt` anlegen.

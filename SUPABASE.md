@@ -20,19 +20,13 @@ Alles geht in Safari. Du brauchst etwa 15 Minuten. Mach die Schritte der Reihe n
 4. Tippe in das große Textfeld, füge ein (lange tippen, **Einsetzen**) und tippe unten rechts auf **Run**.
 5. Unten muss **Success. No rows returned** stehen. Falls Supabase fragt, ob du "destructive operations" wirklich ausführen willst: **Run this query** bestätigen (das sind nur die "drop policy if exists"-Zeilen, es wird nichts gelöscht).
 
-## Schritt 4: E-Mail mit Code statt Link
-Warum: Ein Anmelde-Link würde auf dem iPad in Safari aufgehen und nicht in der App auf dem Startbildschirm. Mit einem Code tippst du die Zahl einfach in der App ein.
-1. Links im Menü **Authentication**, dann **Emails** (oder **Email Templates**).
-2. Oben **Magic Link** wählen. Im Feld **Subject** eintragen: `Dein Anmeldecode für armoire`
-3. Im großen Feld **Body** alles löschen und das hier einfügen:
-   ```
-   <h2>Dein Code für armoire</h2>
-   <p>Gib diesen Code in der App ein:</p>
-   <p style="font-size:28px;letter-spacing:4px"><b>{{ .Token }}</b></p>
-   <p>Der Code gilt eine Stunde. Wenn du das nicht warst, ignoriere diese E-Mail.</p>
-   ```
-4. **Save changes** tippen.
-5. Oben **Confirm signup** wählen und genau dasselbe machen (gleicher Betreff, gleicher Text). Diese E-Mail bekommen neue Nutzer beim allerersten Mal.
+## Schritt 4: Adresse der App eintragen
+Damit der Bestätigungs-Link aus der E-Mail auf deiner App landet (und nicht auf einer Fehlerseite).
+1. Links im Menü **Authentication**, dann **URL Configuration**.
+2. Bei **Site URL** eintragen: `https://marv1n120.github.io/Armoire/` und **Save changes**.
+3. Darunter bei **Redirect URLs** auf **Add URL**, eintragen: `https://marv1n120.github.io/Armoire/**` und speichern.
+
+Hinweis: Die E-Mail-Vorlagen lassen sich ohne eigenen E-Mail-Versand nicht ändern. Brauchen wir auch nicht: Die App nutzt E-Mail und Passwort, die normalen Supabase-Mails reichen.
 
 ## Schritt 5: Zugangsdaten in die App eintragen
 1. In Supabase links ganz unten **Project Settings** (Zahnrad), dann **API Keys**.
@@ -43,10 +37,12 @@ Warum: Ein Anmelde-Link würde auf dem iPad in Safari aufgehen und nicht in der 
 4. Einfachster Weg: Schick mir beide Werte hier im Chat, ich trage sie ein. Sie sind dafür gemacht, öffentlich zu sein.
    Selbst machen: auf GitHub die Datei `config.js` öffnen, Stift-Symbol (**Edit**), die beiden Werte zwischen die Anführungszeichen setzen, **Commit changes**.
 
-## Schritt 6: Anmelden
+## Schritt 6: Konto anlegen und anmelden
 1. App öffnen, oben rechts **···**, dann **Einstellungen**.
-2. Unter **Konto** deine E-Mail eingeben, **Code per E-Mail senden**.
-3. Code aus der E-Mail eintippen, **Anmelden**. Alles, was schon auf dem iPad ist, wird jetzt hochgeladen (mit vielen Fotos dauert das beim ersten Mal etwas).
+2. Unter **Konto** deine E-Mail und ein Passwort (mind. 8 Zeichen) eingeben, **Neues Konto** tippen.
+3. In deinem Postfach kommt eine E-Mail von Supabase ("Confirm your signup"). Tippe auf den Link darin. Er öffnet Safari, das ist richtig so.
+4. Zurück in die App, E-Mail und Passwort eingeben, **Anmelden**. Alles, was schon auf dem iPad ist, wird jetzt hochgeladen.
+5. Passwort vergessen? E-Mail eintragen, **Passwort vergessen?** tippen, Link in der E-Mail öffnen, in Safari neues Passwort festlegen, dann in der App damit anmelden.
 
 ## Schritt 7: Dich zum Admin machen
 1. Auf GitHub `supabase/admin.sql` öffnen, **Copy raw file**.
@@ -60,5 +56,5 @@ Alternative ohne App: In Supabase links **Table Editor**, Tabelle **feedback**. 
 ## Gut zu wissen
 - **Offline:** Die App funktioniert ohne Internet weiter. Änderungen werden übertragen, sobald wieder Netz da ist. In den Einstellungen steht, ob noch etwas wartet.
 - **Zwei Geräte ändern dasselbe Teil:** Die spätere Änderung gewinnt.
-- **E-Mail-Grenze:** Supabase verschickt von sich aus nur wenige E-Mails pro Stunde und nur an Mitglieder deines Supabase-Teams. Für dich zum Testen reicht das. Bevor andere Leute sich anmelden, brauchen wir einen eigenen E-Mail-Versand (z. B. Resend, kostenlos für kleine Mengen). Sag Bescheid, dann erkläre ich das.
+- **E-Mail-Grenze:** Supabase verschickt von sich aus nur wenige E-Mails pro Stunde und nur an Mitglieder deines Supabase-Teams (Bestätigung und Passwort vergessen). Für dich zum Testen reicht das. Bevor andere Leute sich anmelden, brauchen wir einen eigenen E-Mail-Versand (z. B. Resend, kostenlos für kleine Mengen). Sag Bescheid, dann erkläre ich das.
 - **Kosten:** Der Gratis-Tarif reicht für den Anfang (500 MB Datenbank, 1 GB Bilder). Gratis-Projekte werden nach 7 Tagen ohne Nutzung pausiert und lassen sich im Dashboard mit einem Tipp wieder starten.
