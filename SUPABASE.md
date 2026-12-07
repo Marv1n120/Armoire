@@ -65,6 +65,32 @@ Damit Nutzer ihr Konto in der App selbst löschen können (Pflicht laut Datensch
 3. Unten auf **Commit changes** tippen.
 Die Angaben sind öffentlich sichtbar (so will es das Gesetz). Nimm für `mail` am besten eine eigene Adresse nur für die App.
 
+## Schritt 10: Schutz vor Fake-Anmeldungen (kostenlos, Cloudflare Turnstile)
+Wichtig: genau in dieser Reihenfolge, sonst kann sich niemand mehr anmelden.
+
+Teil A: Schlüssel bei Cloudflare holen
+1. Öffne **dash.cloudflare.com/sign-up** und lege ein kostenloses Konto an (E-Mail und Passwort, E-Mail bestätigen).
+2. Tippe links im Menü auf **Turnstile** (eventuell erst auf das Menü-Symbol oben links tippen).
+3. Tippe auf **Add widget** (bzw. **Widget hinzufügen**).
+4. Widget name: **armoire**.
+5. Bei **Hostname** auf **Add custom hostnames** tippen, **marv1n120.github.io** eintragen und hinzufügen.
+6. Widget Mode: **Managed** lassen. Die Frage nach "Pre-clearance" mit **No** beantworten.
+7. Auf **Create** tippen. Du siehst jetzt zwei Schlüssel: **Site Key** und **Secret Key**. Lass die Seite offen.
+
+Teil B: Site Key in die App
+1. Öffne auf GitHub die Datei `config.js` und tippe auf den Stift.
+2. Kopiere den **Site Key** zwischen die Anführungszeichen bei `turnstile: ""`.
+3. Unten **Commit changes** tippen. Warte 2 Minuten, dann die App ganz schließen und neu öffnen.
+
+Teil C: Secret Key in Supabase
+1. In Supabase links **Authentication**, dann **Attack Protection** (manchmal unter "Configuration" oder "Bot and Abuse Protection").
+2. **Enable Captcha protection** einschalten.
+3. Bei **Choose Captcha Provider** **Turnstile by Cloudflare** wählen.
+4. Den **Secret Key** einfügen und **Save** tippen.
+5. Test: In der App abmelden und wieder anmelden. Klappt das, ist alles fertig.
+
+Wenn danach niemand mehr reinkommt: In Supabase den Schalter aus Teil C wieder ausschalten und mir Bescheid geben.
+
 ## Gut zu wissen
 - **Offline:** Die App funktioniert ohne Internet weiter. Änderungen werden übertragen, sobald wieder Netz da ist. Unter ··· › Konto steht, ob noch etwas wartet.
 - **Zwei Geräte ändern dasselbe Teil:** Die spätere Änderung gewinnt.
