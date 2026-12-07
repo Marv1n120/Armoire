@@ -7,9 +7,9 @@ window.ARMOIRE_CFG = {
   // Impressum (Pflicht, sobald andere die App nutzen). Zwischen die Anführungszeichen schreiben.
   // Die E-Mail ist öffentlich sichtbar: am besten eine eigene Adresse nur für die App nehmen.
   legal: {
-    name: "",
-    strasse: "",
-    ort: "",
-    mail: ""
+    name: "Marvin Rohoff",
+    strasse: "Alte Haselünner Straße 10",
+    ort: "49808 Lingen",
+    mail: "armoire303@yahoo.com"
   }
 };
