@@ -67,4 +67,4 @@ Anleitung für Marvin: SUPABASE.md. Marvin arbeitet nur am iPad: jeden Schritt, 
 - Getestet lokal mit Deno und nachgebauten Shopseiten (JSON-LD, OG, Shopify, Sperrseite, 404) plus Playwright; gegen echte Shops noch offen.
 
 ## Filter im Schrank (07.12.2026)
-Farbe, Größe, Marke als drei Aufklapp-Felder in einer Zeile (`filterBar`, offenes Feld in `fop`, Handler `fop`). Liste öffnet darunter (`.fpan`), erster Eintrag "Alle" setzt zurück, Auswahl schließt die Liste. Größen: immer XS bis XXL (bzw. `sizesFor(fc)` in einer Kategorie) plus eigene Sondergrößen; Größen ohne Teile ausgegraut (`.dim`). Farben und Marken nur die vorhandenen. `brandRow` ungenutzt.
+Teil antippen (Foto oder Name) öffnet Bearbeiten. Farbe, Größe, Marke als drei Aufklapp-Felder in einer Zeile (`filterBar`, offenes Feld in `fop`, Handler `fop`). Liste öffnet darunter (`.fpan`), erster Eintrag "Alle" setzt zurück, Auswahl schließt die Liste. Größen: immer XS bis XXL (bzw. `sizesFor(fc)` in einer Kategorie) plus eigene Sondergrößen; Größen ohne Teile ausgegraut (`.dim`). Farben und Marken nur die vorhandenen. `brandRow` ungenutzt.
