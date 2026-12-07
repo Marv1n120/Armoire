@@ -58,3 +58,9 @@ Alternative ohne App: In Supabase links **Table Editor**, Tabelle **feedback**. 
 - **Zwei Geräte ändern dasselbe Teil:** Die spätere Änderung gewinnt.
 - **E-Mail-Grenze:** Supabase verschickt von sich aus nur wenige E-Mails pro Stunde und nur an Mitglieder deines Supabase-Teams (Bestätigung und Passwort vergessen). Für dich zum Testen reicht das. Bevor andere Leute sich anmelden, brauchen wir einen eigenen E-Mail-Versand (z. B. Resend, kostenlos für kleine Mengen). Sag Bescheid, dann erkläre ich das.
 - **Kosten:** Der Gratis-Tarif reicht für den Anfang (500 MB Datenbank, 1 GB Bilder). Gratis-Projekte werden nach 7 Tagen ohne Nutzung pausiert und lassen sich im Dashboard mit einem Tipp wieder starten.
+
+## KI einrichten (Assistent und Bilderkennung)
+1. Auf console.anthropic.com ein Konto anlegen, unter Billing Guthaben aufladen, unter API Keys einen Schlüssel erstellen und kopieren. Den Schlüssel niemandem schicken.
+2. Supabase > Edge Functions > Secrets > Add new secret: Name `ANTHROPIC_API_KEY`, Wert = der Schlüssel, speichern.
+3. Supabase > SQL Editor: Inhalt von `supabase/ki.sql` einfügen, Run.
+4. Supabase > Edge Functions > Deploy a new function > Via Editor: Code aus `supabase/functions/ki/index.ts` einfügen, Name genau `ki`, Deploy. Unter Settings muss die Adresse auf `/functions/v1/ki` enden, "Verify JWT" bleibt an.

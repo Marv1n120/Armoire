@@ -1,4 +1,4 @@
-const C="armoire-v2",F=["./","index.html","manifest.json","config.js","vendor/supabase.js","icon-192.png","apple-touch-icon.png"];
+const C="armoire-v3",F=["./","index.html","manifest.json","config.js","vendor/supabase.js","icon-192.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // Eigene Dateien: erst Netz (immer aktuell), sonst Cache (offline). Supabase-Anfragen gehen am Service Worker vorbei.
