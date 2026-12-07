@@ -65,3 +65,6 @@ Anleitung für Marvin: SUPABASE.md. Marvin arbeitet nur am iPad: jeden Schritt, 
 - Neue Felder am Teil: `link`, `price`, `gal` (Liste von data-URLs, synchronisiert wie `img`).
 - Server: Supabase Edge Function `supabase/functions/import/index.ts` (Deno, Name `import`, Verify JWT an, nur angemeldete Nutzer). Liest JSON-LD Product, OG-Tags, Shopify `/products/<handle>.js`; Bild-Proxy (`{img,ref}`), weil Shops kein CORS erlauben. SSRF-Schutz (keine lokalen/privaten Adressen, nur Port 80/443, Weiterleitungen geprüft). Fehlercodes: blocked (Shop sperrt Abrufe, z. B. Zalando), notfound, unreachable, nodata, bad_url; App zeigt dazu deutsche Hinweise (`IMPERR`), ohne deployte Funktion "noch nicht eingerichtet".
 - Getestet lokal mit Deno und nachgebauten Shopseiten (JSON-LD, OG, Shopify, Sperrseite, 404) plus Playwright; gegen echte Shops noch offen.
+
+## Filter im Schrank (07.12.2026)
+Farbe, Größe, Marke als drei Aufklapp-Felder in einer Zeile (`filterBar`, offenes Feld in `fop`, Handler `fop`). Liste öffnet darunter (`.fpan`), erster Eintrag "Alle" setzt zurück, Auswahl schließt die Liste. Größen: immer XS bis XXL (bzw. `sizesFor(fc)` in einer Kategorie) plus eigene Sondergrößen; Größen ohne Teile ausgegraut (`.dim`). Farben und Marken nur die vorhandenen. `brandRow` ungenutzt.
