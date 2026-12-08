@@ -357,6 +357,9 @@ const core2=hs?core.filter(p=>!halo[near(p)]):core,Cf=kmeans(R,subs(core2.length
 const L=new Uint8Array(N);for(let i=0;i<N;i++){if(hs&&M[i]&&halo[near(i)]){L[i]=0;continue}if(b[i]>.999)L[i]=1;else if(b[i]>=.001){const f=nd(R,i,Cf);L[i]=f<tf&&f<nd(R,i,Cb)?1:0}}
 const st=new Int32Array(N),keep=new Uint8Array(N);let sp=0;for(const p of core)if(L[p]){keep[p]=1;st[sp++]=p}
 while(sp){const k=st[--sp],x=k%W;const nb=[x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W];for(const q of nb)if(q>=0&&q<N&&L[q]&&!keep[q]){keep[q]=1;st[sp++]=q}}
+/* Hintergrund, der in die Maske hineinragt (Lücke zwischen Ärmel und Saum, Falten): von außen her alle Pixel entfernen, die klar Hintergrundfarbe haben. Nur, wenn das Teil selbst kaum Hintergrundfarbe hat (sonst z. B. weißes Shirt auf hellem Grund). */
+{const bl=p=>{const dB=nd(R,p,Cb);return dB<26&&nd(R,p,CfN)>dB*2+12},CfN=Cf.filter(c=>Cb.every(o=>Math.hypot(c[0]-o[0],c[1]-o[1],c[2]-o[2])>30));if(CfN.length){const sc=subs(ins,4000);let nb=0;for(const q of sc)if(bl(q))nb++;if(nb<sc.length*.18){const seen=new Uint8Array(N);for(let i=0;i<N;i++)if(keep[i]){const x=i%W;if((x>0&&!keep[i-1])||(x<W-1&&!keep[i+1])||(i>=W&&!keep[i-W])||(i<N-W&&!keep[i+W])||x===0||x===W-1||i<W||i>=N-W)if(bl(i)){seen[i]=1;st[sp++]=i}}
+while(sp){const k=st[--sp],x=k%W;keep[k]=0;const nb2=[x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W];for(const q of nb2)if(q>=0&&q<N&&keep[q]&&!seen[q]&&bl(q)){seen[q]=1;st[sp++]=q}}}}}
 const ou=new Uint8Array(N);const push=k=>{if(!keep[k]&&!ou[k]){ou[k]=1;st[sp++]=k}};for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
 while(sp){const k=st[--sp],x=k%W;if(x>0)push(k-1);if(x<W-1)push(k+1);if(k>=W)push(k-W);if(k<N-W)push(k+W)}
 const F=new Float32Array(N);let n=0;for(let i=0;i<N;i++){F[i]=ou[i]?0:1;n+=F[i]}if(n<N*.03)return null;
