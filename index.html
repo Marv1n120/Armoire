@@ -158,7 +158,8 @@ return`<div class="ipr"><span class="chip${ipe===i+"."+j?" on":""}" data-a="ipe"
 function ipeForm(x,i){if(!ipe||ipe.split(".")[0]!==String(i))return"";const j=ipe.split(".")[1],nw=j==="n",P=nw?{cat:"",sub:"",color:(x.cols||[])[0]||""}:(x.pieces||[])[+j];if(!P)return"";
 return`<div class="card" style="margin:6px 0"><b>${nw?"Teil zum Outfit hinzufügen":"Teil ändern"}</b><div class="row"><select id="ps${i}" style="width:auto;flex:1">${nw?`<option value="">Art wählen …</option>`:""}${FLAT.map(([c,s])=>`<option value="${c}|${s}" ${P.cat===c&&P.sub===s?"selected":""}>${s}</option>`).join("")}</select><select id="pc${i}" style="width:auto">${Object.keys(COLS).map(c=>`<option ${c===P.color?"selected":""}>${c}</option>`).join("")}</select></div><div class="row"><button class="btn pri" data-a="ipok" data-v="${i}">${nw?"Hinzufügen":"Speichern"}</button><button class="btn" data-a="ipx">Abbrechen</button></div></div>`}
 function localPieces(src){return new Promise(res=>{const im=new Image;im.onerror=()=>res([]);im.onload=()=>{try{
-const W=64,H=Math.min(160,Math.max(48,Math.round(W*im.height/im.width))),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+/* Breite Bilder auf die Mitte zuschneiden (dort steht meist die Person), sonst überdeckt der Hintergrund helle Teile. */
+const sw=Math.min(im.width,im.height*.5),sx=(im.width-sw)/2,W=64,H=Math.min(160,Math.max(48,Math.round(W*im.height/sw))),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,sx,0,sw,im.height,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
 /* Kühlen Farbstich ausgleichen: Ist der Rand (Hintergrund) hell, fast farblos und bläulich, gilt er als neutral grau und die Farben werden danach korrigiert (sonst wirkt Beige grau). Warme Stiche bleiben, weil beige Teile sonst grau würden. */
 try{const E=[[],[],[]],md0=A=>{A.sort((u,v)=>u-v);return A[A.length>>1]};for(let y=0;y<H;y++)for(let px=0;px<W;px++){if(px>2&&px<W-3&&y>2)continue;const k=(y*W+px)*4;for(let c=0;c<3;c++)E[c].push(d[k+c])}
 const bg=E.map(md0),mx=Math.max(...bg),mn=Math.min(...bg),av=(bg[0]+bg[1]+bg[2])/3;if(av>110&&bg[2]-bg[0]>=8&&mx-mn<45){const gn=bg.map(v=>Math.min(1.2,Math.max(.83,av/v)));for(let k=0;k<d.length;k+=4)for(let c=0;c<3;c++)d[k+c]=Math.min(255,Math.round(d[k+c]*gn[c]))}}catch(e){}
@@ -168,8 +169,8 @@ const near=colName;
 const skin=(r,g,b)=>r>95&&r>g&&g>b&&g>=r*.5&&g<=r*.88&&b>=r*.35&&b<=r*.85&&r-b>40;
 const md=A=>{A.sort((u,v)=>u-v);return A[A.length>>1]},dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]);
 const rows=[];let y0=-1,y1=-1;for(let y=0;y<H;y++){let L=W,Rr=-1;for(let px=0;px<W;px++)if(mask[y*W+px]){if(px<L)L=px;Rr=px}
-if(Rr-L<W*.08){rows.push(null);continue}if(y0<0)y0=y;y1=y;const a=L+(Rr-L)*.2,b2=L+(Rr-L)*.8,R0=[],G0=[],B0=[];
-for(let px=Math.floor(a);px<=b2;px++){const k=(y*W+px)*4;if(!mask[y*W+px])continue;const r=d[k],g=d[k+1],b=d[k+2];if(skin(r,g,b))continue;R0.push(r);G0.push(g);B0.push(b)}
+if(Rr-L<W*.08){rows.push(null);continue}if(y0<0)y0=y;y1=y;const a=W*.36,b2=W*.64,R0=[],G0=[],B0=[];
+for(let px=Math.floor(a);px<=b2;px++){const k=(y*W+px)*4;const r=d[k],g=d[k+1],b=d[k+2];if(skin(r,g,b))continue;R0.push(r);G0.push(g);B0.push(b)}
 rows.push(R0.length>=3?[md(R0),md(G0),md(B0)]:null)}
 if(y0<0)return res([]);const ph=y1-y0+1,sm=[];for(let y=0;y<H;y++){const N=[];for(let k=-3;k<=3;k++){const v=rows[y+k];if(v)N.push(v)}sm.push(y>=y0&&y<=y1&&N.length>=3?[0,1,2].map(c=>md(N.map(v=>v[c]))):null)}
 /* Abschnitte gleicher Farbe: neue Zeile gehört dazu, solange sie nah am Durchschnitt des Abschnitts liegt. */
@@ -177,6 +178,7 @@ let seg=[];for(let y=y0;y<=y1;y++){const v=sm[y];if(!v)continue;const l=seg[seg.
 const len=g=>g.n;
 const lastS=seg[seg.length-1],shoe=seg.length>=3&&lastS&&lastS.s>y0+ph*.82&&len(lastS)>=ph*.03?lastS:null;
 seg=seg.filter(g=>g===shoe||len(g)>=ph*.08).reduce((o,g)=>{const l=o[o.length-1];if(l&&g!==shoe&&(dist(l.m,g.m)<42||colName(...l.m.map(Math.round))===colName(...g.m.map(Math.round)))){const n=l.n+g.n;l.m=l.m.map((c,k)=>(c*l.n+g.m[k]*g.n)/n);l.e=g.e;l.n=n}else o.push(g);return o},[]);if(!seg.length)return res([]);
+if(seg.length>=3&&seg[0]!==shoe&&seg[0].e<y0+ph*.2)seg.shift();/* kurzer Abschnitt ganz oben = Kopf */
 seg.forEach(g=>g.c=colName(...g.m.map(Math.round)));
 const body=seg.filter(g=>g!==shoe),P=[{k:"top",c:body[0].c}];if(body.length>=2)P.push({k:"bot",c:body[1].c});if(shoe&&body.length>=2&&shoe.c!==body[1].c)P.push({k:"shoe",c:shoe.c});
 res(P.map(p=>pieceGuess(p.k,p.c)))}catch(e){res([])}};im.src=src})}
