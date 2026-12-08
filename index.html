@@ -107,8 +107,8 @@ body{max-width:1100px}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,
 <script>
 const CAT={"T-Shirts":["T-Shirt","Tank Top","Langarmshirt","Sporttrikot"],"Hoodies":["Hoodie","Zip-Hoodie"],"Hosen":["Jeans lang","Jeans kurz","Jogginghose lang","Jogginghose kurz"],"Jacken":["Leicht","Übergang","Winter","Regen"],"Schuhe":["Sneaker","Boots","Sandalen"],"Accessoires":["Mütze","Cap","Schal","Tasche","Schmuck","Sonstiges"]};
 const FLAT=Object.entries(CAT).flatMap(([c,s])=>s.map(x=>[c,x]));
-const COLS={schwarz:"#111",weiß:"#fff",grau:"#999",beige:"#d9c7a3",braun:"#7a5232",navy:"#1d2a4d",blau:"#3a6fd8",grün:"#3b8a4f",rot:"#d33",gelb:"#f2c200",rosa:"#f1a6c0",lila:"#8a55c8",orange:"#f08a24"};
-const NEUT=["schwarz","weiß","grau","beige","navy","braun"],STYLES=["casual","streetwear","sportlich","elegant","vintage","minimal","outdoor"],WI={sonnig:"",bewölkt:"",regen:"",schnee:""};
+const COLS={schwarz:"#111",weiß:"#fff",grau:"#999",beige:"#d9c7a3",braun:"#7a5232",navy:"#1d2a4d",blau:"#3a6fd8",grün:"#3b8a4f",oliv:"#6f6a3c",rot:"#d33",gelb:"#f2c200",rosa:"#f1a6c0",lila:"#8a55c8",orange:"#f08a24"};
+const NEUT=["schwarz","weiß","grau","beige","navy","braun","oliv"],STYLES=["casual","streetwear","sportlich","elegant","vintage","minimal","outdoor"],WI={sonnig:"",bewölkt:"",regen:"",schnee:""};
 const ib=i=>{const r=Object.entries(S.rate||{}).filter(([k,n])=>n&&k.split("-").includes(String(i.id))).map(([k,n])=>n);return r.length?r.reduce((a,b)=>a+b,0)/r.length-3:0},rb=(p,key)=>((S.rate||{})[key]?(S.rate[key]-3)*3:0)+p.reduce((a,i)=>a+ib(i),0)*.7,stars=key=>`<div class="stars">${[1,2,3,4,5].map(n=>`<span class="st" data-a="rate" data-v="${key}|${n}" style="${((S.rate||{})[key]||0)>=n?"color:#f2b01e":""}">★</span>`).join("")}</div>`;
 const catstrip=()=>`<div class="cats">${Object.keys(CAT).map(c=>{const it=S.items.find(i=>i.cat===c);return`<div class="ct ${fc===c?"on":""}" data-a="fc" data-v="${c}"><div class="tb">${it?`<img src="${it.img}">`:""}</div>${c}</div>`}).join("")}</div>`;
 const SPORTS=["Fußball","Basketball","American Football","Eishockey","Handball","Baseball","Sonstige"];
@@ -147,14 +147,14 @@ let h=0;if(ch){if(mx===r)h=((g-b)/ch+6)%6;else if(mx===g)h=(b-r)/ch+2;else h=(r-
 if(ch<28||(ch<40&&l>.6)){if(r-b>=10&&l>.45)return"beige";return l<.25?"schwarz":"grau"}
 if(h<15||h>=340)return l<.3?"braun":l>.7?"rosa":"rot";
 if(h<45){if(l<.42)return"braun";if(ch<90&&l>.55)return"beige";return"orange"}
-if(h<70)return ch<80&&l>.5?"beige":l<.35?"braun":"gelb";
+if(h<75&&l<.5&&ch<120)return h<38?"braun":"oliv";if(h<70)return ch<80&&l>.5?"beige":l<.35?"braun":"gelb";if(h<100&&l<.45&&ch<90)return"oliv";
 if(h<170)return"grün";
 if(h<255)return l<.33?"navy":"blau";
 if(h<290)return"lila";return l>.6?"rosa":"lila"}
 /* Inspo-Teil bearbeiten oder hinzufügen: erscheint erst nach Antippen eines Teils bzw. „+ Teil“. */
 /* Eine Zeile je Inspo-Teil: Teil (antippen = ändern), direkt passendes Teil aus dem Schrank und Online-Suche. */
 function ipRow(p,i,j){const m=match(p),q=p.color+" "+p.sub;
-return`<div class="ipr"><span class="chip${ipe===i+"."+j?" on":""}" data-a="ipe" data-v="${i}.${j}">${esc(q)} <b data-a="rp" data-v="${i}.${j}">×</b></span><span class="ipa">${m?`<span class="iph" data-a="ipit" data-v="${m.i.id}"><img src="${m.i.img}" alt=""><span>${m.ex?"Im Schrank":"Ähnlich im Schrank"}</span></span>`:`<span class="mut">Nicht im Schrank</span>`}<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(q)}">Online suchen</a></span></div>`}
+return`<div class="ipr"><span class="chip${ipe===i+"."+j?" on":""}" data-a="ipe" data-v="${i}.${j}">${esc(q)} <b data-a="rp" data-v="${i}.${j}">×</b></span><span class="ipa">${m?`<span class="iph" data-a="ipit" data-v="${m.i.id}"><img src="${m.i.img}" alt=""><span>${m.ex?"Im Schrank":"Ähnlich im Schrank"}</span></span>`:`<span class="mut">Nichts Ähnliches im Schrank</span>`}<a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(q)}">Online suchen</a></span></div>`}
 function ipeForm(x,i){if(!ipe||ipe.split(".")[0]!==String(i))return"";const j=ipe.split(".")[1],nw=j==="n",P=nw?{cat:"",sub:"",color:(x.cols||[])[0]||""}:(x.pieces||[])[+j];if(!P)return"";
 return`<div class="card" style="margin:6px 0"><b>${nw?"Teil hinzufügen":"Teil ändern"}</b><div class="row"><select id="ps${i}" style="width:auto;flex:1">${nw?`<option value="">Art wählen …</option>`:""}${FLAT.map(([c,s])=>`<option value="${c}|${s}" ${P.cat===c&&P.sub===s?"selected":""}>${s}</option>`).join("")}</select><select id="pc${i}" style="width:auto">${Object.keys(COLS).map(c=>`<option ${c===P.color?"selected":""}>${c}</option>`).join("")}</select></div><div class="row"><button class="btn pri" data-a="ipok" data-v="${i}">${nw?"Hinzufügen":"Speichern"}</button><button class="btn" data-a="ipx">Abbrechen</button></div></div>`}
 function localPieces(src){return new Promise(res=>{const im=new Image;im.onerror=()=>res([]);im.onload=()=>{try{
@@ -163,15 +163,18 @@ let mask=null;try{mask=segment(d,W,H)}catch(e){}if(!mask){mask=new Uint8Array(W*
 const hx=h=>{h=h.slice(1);if(h.length===3)h=h.replace(/./g,"$&$&");return parseInt(h,16)},pal=Object.entries(COLS).map(([n,h])=>[n,hx(h)]);
 const near=colName;
 const skin=(r,g,b)=>r>95&&r>g&&g>b&&g>=r*.5&&g<=r*.88&&b>=r*.35&&b<=r*.85&&r-b>40;
+const md=A=>{A.sort((u,v)=>u-v);return A[A.length>>1]},dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]);
 const rows=[];let y0=-1,y1=-1;for(let y=0;y<H;y++){let L=W,Rr=-1;for(let px=0;px<W;px++)if(mask[y*W+px]){if(px<L)L=px;Rr=px}
-if(Rr-L<W*.08){rows.push(null);continue}if(y0<0)y0=y;y1=y;const a=L+(Rr-L)*.2,b2=L+(Rr-L)*.8,cnt={};let n=0;
-for(let px=Math.floor(a);px<=b2;px++){const k=(y*W+px)*4;if(!mask[y*W+px])continue;const r=d[k],g=d[k+1],b=d[k+2];if(skin(r,g,b))continue;const cn=near(r,g,b);cnt[cn]=(cnt[cn]||0)+1;n++}
-let best=null,bn=0;for(const k in cnt)if(cnt[k]>bn){bn=cnt[k];best=k}rows.push(n>=3&&bn>=n*.35?best:null)}
-if(y0<0)return res([]);const ph=y1-y0+1,sm=[];for(let y=0;y<H;y++){const cnt={};for(let k=-3;k<=3;k++){const v=rows[y+k];if(v)cnt[v]=(cnt[v]||0)+1}let b=null,bn=0;for(const k in cnt)if(cnt[k]>bn){bn=cnt[k];b=k}sm.push(y>=y0&&y<=y1?b:null)}
-let seg=[];for(let y=y0;y<=y1;y++){const v=sm[y];if(!v)continue;const l=seg[seg.length-1];if(l&&l.c===v&&y-l.e<=3)l.e=y;else seg.push({c:v,s:y,e:y})}
-const len=g=>g.n;seg.forEach(g=>{g.n=0;for(let y=g.s;y<=g.e;y++)if(sm[y]===g.c)g.n++});
+if(Rr-L<W*.08){rows.push(null);continue}if(y0<0)y0=y;y1=y;const a=L+(Rr-L)*.2,b2=L+(Rr-L)*.8,R0=[],G0=[],B0=[];
+for(let px=Math.floor(a);px<=b2;px++){const k=(y*W+px)*4;if(!mask[y*W+px])continue;const r=d[k],g=d[k+1],b=d[k+2];if(skin(r,g,b))continue;R0.push(r);G0.push(g);B0.push(b)}
+rows.push(R0.length>=3?[md(R0),md(G0),md(B0)]:null)}
+if(y0<0)return res([]);const ph=y1-y0+1,sm=[];for(let y=0;y<H;y++){const N=[];for(let k=-3;k<=3;k++){const v=rows[y+k];if(v)N.push(v)}sm.push(y>=y0&&y<=y1&&N.length>=3?[0,1,2].map(c=>md(N.map(v=>v[c]))):null)}
+/* Abschnitte gleicher Farbe: neue Zeile gehört dazu, solange sie nah am Durchschnitt des Abschnitts liegt. */
+let seg=[];for(let y=y0;y<=y1;y++){const v=sm[y];if(!v)continue;const l=seg[seg.length-1];if(l&&y-l.e<=3&&dist(v,l.m)<42){l.e=y;l.n++;for(let c=0;c<3;c++)l.t[c]+=v[c];l.m=l.t.map(t=>t/l.n)}else seg.push({s:y,e:y,n:1,t:v.slice(),m:v.slice()})}
+const len=g=>g.n;
 const lastS=seg[seg.length-1],shoe=seg.length>=3&&lastS&&lastS.s>y0+ph*.82&&len(lastS)>=ph*.03?lastS:null;
-seg=seg.filter(g=>g===shoe||len(g)>=ph*.08).reduce((o,g)=>{const l=o[o.length-1];if(l&&l.c===g.c&&g!==shoe){l.e=g.e;l.n+=g.n}else o.push(g);return o},[]);if(!seg.length)return res([]);
+seg=seg.filter(g=>g===shoe||len(g)>=ph*.08).reduce((o,g)=>{const l=o[o.length-1];if(l&&g!==shoe&&(dist(l.m,g.m)<42||colName(...l.m.map(Math.round))===colName(...g.m.map(Math.round)))){const n=l.n+g.n;l.m=l.m.map((c,k)=>(c*l.n+g.m[k]*g.n)/n);l.e=g.e;l.n=n}else o.push(g);return o},[]);if(!seg.length)return res([]);
+seg.forEach(g=>g.c=colName(...g.m.map(Math.round)));
 const body=seg.filter(g=>g!==shoe),P=[{k:"top",c:body[0].c}];if(body.length>=2)P.push({k:"bot",c:body[1].c});if(shoe&&body.length>=2&&shoe.c!==body[1].c)P.push({k:"shoe",c:shoe.c});
 res(P.map(p=>pieceGuess(p.k,p.c)))}catch(e){res([])}};im.src=src})}
 /* Art des Teils schätzen: erst im eigenen Schrank ein Teil dieser Farbe an dieser Stelle suchen, sonst Standard. */
@@ -329,7 +332,9 @@ return out.sort((a,b)=>b.sc-a.sc)}
 function wf(){const t=std(S.w.t),r=S.w.c==="regen"||S.w.c==="schnee";return{t:i=>t<12?["Hoodie","Zip-Hoodie","Langarmshirt"].includes(i.sub):t<20?i.sub!=="Tank Top":["T-Shirt","Tank Top"].includes(i.sub),b:i=>t<18?!/kurz/.test(i.sub):t<23?true:/kurz/.test(i.sub)||i.sub==="Jeans lang",j:i=>(r&&i.sub==="Regen")||(t<8?i.sub==="Winter":t<15?["Übergang","Leicht","Winter"].includes(i.sub):i.sub==="Regen"),s:i=>!(i.sub==="Sandalen"&&(t<18||r)),needJ:t<15||r,noJ:t>=23&&!r}}
 function heute(){seed=11;const f=wf(),k=occF().t,m=p=>i=>(!p||p(i))&&k(i),F={...f,t:m(f.t),b:m(f.b),j:m(f.j),s:m(f.s)};let o=gen(F,1);if(!o.length)o=gen({...F,needJ:false},1);if(!o.length)o=gen(occF(),1);return o}
 const favO=()=>S.fav.map(f=>({key:f.key,parts:f.ids.map(byId).filter(Boolean)})).filter(o=>o.parts.length>1);
-function match(p){let best=null,bs=0;S.items.forEach(i=>{if(i.cat!==p.cat)return;const s=1+(i.sub===p.sub?3:0)+(i.color===p.color?3:pair(i.color,p.color)>=2.5?1:0);if(s>bs){bs=s;best=i}});return best&&bs>=4?{i:best,ex:best.sub===p.sub&&best.color===p.color}:null}
+/* Eigenes Teil zu einem Inspo-Teil: nur bei gleicher Farbe oder sehr naher Farbe (CLOSE) und gleicher Art. Sonst null = nichts Ähnliches. */
+const CLOSE=[["beige","braun"],["navy","blau"],["oliv","grün"],["rosa","rot"],["gelb","orange"],["schwarz","grau"],["weiß","beige"]],near2=(a,b)=>a===b||CLOSE.some(([x,y])=>(a===x&&b===y)||(a===y&&b===x));
+function match(p){let best=null,bs=0;S.items.forEach(i=>{if(i.cat!==p.cat)return;let s;if(i.color===p.color)s=i.sub===p.sub?4:2;else if(i.sub===p.sub&&near2(i.color,p.color))s=1;else return;if(s>bs){bs=s;best=i}});return best?{i:best,ex:best.sub===p.sub&&best.color===p.color}:null}
 const wbtn=t=>S.wish.some(w=>w.text===t)?`<span class="mut">✓ auf der Wunschliste</span>`:`<button class="btn" data-a="wp" data-v="${esc(t)}">Wunschliste</button>`;
 function wxbar(){const w=S.w;$("#wx").innerHTML=w.t==null?`☁️ Wetter?<small>${esc(w.city)}</small>`:`☁️ ${w.t}°<small>${esc(w.city)}</small>`}
 const WMO=c=>c<=1?"sonnig":c<=3||c===45||c===48?"bewölkt":(c>=71&&c<=77)||c===85||c===86?"schnee":"regen";
@@ -646,7 +651,7 @@ const IMPC=[[/zip[- ]?hood|kapuzenjacke|zip[- ]?sweat|sweatjacke/,"Hoodies","Zip
 [/\bboots?\b|stiefel/,"Schuhe","Boots"],[/sandal|\bslides\b|badelatschen|pantolette|flip.?flop/,"Schuhe","Sandalen"],[/sneaker|schuh|\bshoes?\b|trainer|runner|laufschuh/,"Schuhe","Sneaker"],
 [/beanie|mütze|muetze/,"Accessoires","Mütze"],[/\bcap\b|kappe|basecap|snapback/,"Accessoires","Cap"],[/\bschal\b|scarf/,"Accessoires","Schal"],[/tasche|\bbag\b|rucksack|backpack|beutel/,"Accessoires","Tasche"],[/kette|\bring\b|armband|bracelet|necklace|schmuck|ohrring/,"Accessoires","Schmuck"],[/socken|\bsocks\b|gürtel|\bbelt\b|sonnenbrille|handschuh/,"Accessoires","Sonstiges"],
 [/t-?shirt|\btee\b|shirt|polo|\btop\b/,"T-Shirts","T-Shirt"]];
-const IMPF=[[/navy|dunkelblau|marine|midnight/,"navy"],[/schwarz|black|noir/,"schwarz"],[/weiß|weiss|white|blanc/,"weiß"],[/beige|\bsand|creme|cream|ecru|camel|taupe|khaki|stone|nude/,"beige"],[/grau|grey|gray|anthrazit|charcoal|silber|silver|heather/,"grau"],[/braun|brown|chocolate|mokka|mocca|cognac/,"braun"],[/blau|blue|denim|indigo/,"blau"],[/grün|gruen|green|oliv|mint/,"grün"],[/\brot\b|\bred\b|bordeaux|burgundy|weinrot|maroon/,"rot"],[/gelb|yellow|mustard|senf/,"gelb"],[/rosa|pink|\brose\b/,"rosa"],[/lila|violett|purple|lilac|flieder/,"lila"],[/orange|apricot/,"orange"]];
+const IMPF=[[/oliv|olive|militär|military/,"oliv"],[/navy|dunkelblau|marine|midnight/,"navy"],[/schwarz|black|noir/,"schwarz"],[/weiß|weiss|white|blanc/,"weiß"],[/beige|\bsand|creme|cream|ecru|camel|taupe|khaki|stone|nude/,"beige"],[/grau|grey|gray|anthrazit|charcoal|silber|silver|heather/,"grau"],[/braun|brown|chocolate|mokka|mocca|cognac/,"braun"],[/blau|blue|denim|indigo/,"blau"],[/grün|gruen|green|oliv|mint/,"grün"],[/\brot\b|\bred\b|bordeaux|burgundy|weinrot|maroon/,"rot"],[/gelb|yellow|mustard|senf/,"gelb"],[/rosa|pink|\brose\b/,"rosa"],[/lila|violett|purple|lilac|flieder/,"lila"],[/orange|apricot/,"orange"]];
 function impCat(t){t=String(t||"").toLowerCase();if(!t)return null;for(const[re,c,x]of IMPC)if(re.test(t)&&CAT[c]&&CAT[c].includes(x))return c+"|"+x;return null}
 function impCol(t){t=String(t||"").toLowerCase();if(!t)return null;for(const[re,c]of IMPF)if(re.test(t))return c;return null}
 const IMPERR={login:"Bitte melde dich zuerst an (··· > Konto). Der Link-Import funktioniert nur mit Konto.",nofn:"Der Link-Import ist auf dem Server noch nicht eingerichtet.",blocked:"Dieser Shop lässt keinen automatischen Abruf zu. Mach am besten einen Screenshot vom Produktfoto und nimm „Galerie oder Screenshot“.",nodata:"Auf dieser Seite habe ich kein Produkt gefunden. Ist es der Link direkt zum Produkt?",notfound:"Diese Seite gibt es nicht (mehr). Prüf den Link.",unreachable:"Der Shop hat nicht geantwortet. Versuch es gleich noch einmal.",bad_url:"Dieser Link funktioniert nicht.",bad_request:"Dieser Link funktioniert nicht."};
