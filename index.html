@@ -295,10 +295,13 @@ function kmeans(R,idx,K){if(!idx.length)return[];const C=[];for(let j=0;j<K;j++)
 for(let it=0;it<8;it++){const S=C.map(()=>[0,0,0,0]);for(const p of idx){let b=0,bd=1e12;for(let j=0;j<K;j++){const dr=R[p*3]-C[j][0],dg=R[p*3+1]-C[j][1],db=R[p*3+2]-C[j][2],dd=dr*dr+dg*dg+db*db;if(dd<bd){bd=dd;b=j}}S[b][0]+=R[p*3];S[b][1]+=R[p*3+1];S[b][2]+=R[p*3+2];S[b][3]++}
 for(let j=0;j<K;j++)if(S[j][3])C[j]=[S[j][0]/S[j][3],S[j][1]/S[j][3],S[j][2]/S[j][3]]}return C}
 function nd(R,p,C){let b=1e12;for(const c of C){const dr=R[p*3]-c[0],dg=R[p*3+1]-c[1],db=R[p*3+2]-c[2],dd=dr*dr+dg*dg+db*db;if(dd<b)b=dd}return Math.sqrt(b)}
-function bgInfo(R,W,H){const bx=Math.max(2,Math.round(Math.min(W,H)*.05)),idx=[],side=[];for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(x<bx||y<bx||x>=W-bx||y>=H-bx){idx.push(i);side.push(y<bx?0:y>=H-bx?1:x<bx?2:3)}}
+function bgInfo(R,W,H){const bx=Math.max(2,Math.round(Math.min(W,H)*.05)),rg=Math.max(1,Math.round(Math.min(W,H)*.01)),idx=[],side=[],ring=[];for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;if(x<bx||y<bx||x>=W-bx||y>=H-bx){idx.push(i);side.push(y<bx?0:y>=H-bx?1:x<bx?2:3);ring.push(Math.min(x,y,W-1-x,H-1-y)<rg)}}
 const C0=kmeans(R,subs(idx,3000),6),cnt=C0.map(()=>[0,0,0,0]),tot=[0,0,0,0],lab=[];
-idx.forEach((p,j)=>{let b=0,bd=1e12;C0.forEach((c,k)=>{const dr=R[p*3]-c[0],dg=R[p*3+1]-c[1],db=R[p*3+2]-c[2],dd=dr*dr+dg*dg+db*db;if(dd<bd){bd=dd;b=k}});lab.push(b);cnt[b][side[j]]++;tot[side[j]]++});
-const keep=C0.map((c,k)=>{const sides=cnt[k].filter((n,s)=>n>=.03*tot[s]).length,w=cnt[k].reduce((a,b)=>a+b,0)/idx.length;return sides>=2||w>=.1});
+const rc=C0.map(()=>0);let rt=0;
+idx.forEach((p,j)=>{let b=0,bd=1e12;C0.forEach((c,k)=>{const dr=R[p*3]-c[0],dg=R[p*3+1]-c[1],db=R[p*3+2]-c[2],dd=dr*dr+dg*dg+db*db;if(dd<bd){bd=dd;b=k}});lab.push(b);cnt[b][side[j]]++;tot[side[j]]++;if(ring[j]){rc[b]++;rt++}});
+/* Gibt es einen einheitlichen Hintergrund an allen vier Seiten, zählen Farben nur an einer Seite nicht (Teil reicht dort bis an den Rand). Farben, die kaum ganz außen vorkommen, auch nicht. */
+const sd=cnt.map(a=>a.filter((n,s)=>n>=.03*tot[s]).length),wt=cnt.map(a=>a.reduce((u,v)=>u+v,0)/idx.length),uni=sd.some((n,k)=>n===4&&wt[k]>=.5);
+const keep=C0.map((c,k)=>(sd[k]>=2||(!uni&&wt[k]>=.1))&&rc[k]>=.04*rt);
 let C=C0.filter((c,k)=>keep[k]);if(!C.length)C=C0;
 const ds=[];let lum=0,n=0;idx.forEach((p,j)=>{if(keep[lab[j]]||C===C0){ds.push(nd(R,p,C));lum+=(R[p*3]+R[p*3+1]+R[p*3+2])/3;n++}});ds.sort((a,b)=>a-b);
 return{C,rb:ds[Math.floor(ds.length*.9)]||5,lum:lum/Math.max(1,n)}}
@@ -329,11 +332,16 @@ for(let i=0;i<N;i++){const t=Math.max(0,Math.min(1,(nd(R,i,B.C)-lo)/(hi-lo)));a[
 function blurMask(m,W,H){let a=new Float32Array(W*H);for(let i=0;i<a.length;i++)a[i]=m[i];for(let r=0;r<2;r++){const o=new Float32Array(W*H);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;c++;s+=a[Y*W+X]}o[y*W+x]=s/c}a=o}return a}
 /* Kante nachschärfen: Grobmaske (aus 320 px) auf voller Größe prüfen. Im Randstreifen zählt ein Pixel nur zum Teil, wenn seine Farbe näher am Teilinneren als am Hintergrund liegt und zum Teil passt (Schatten, dunkle Säume fallen weg), dann glätten (keine Treppen). */
 function boxB(a,W,H,r){let t=new Float32Array(a);for(let pass=0;pass<2;pass++){const o=new Float32Array(W*H);if(!pass){for(let y=0;y<H;y++){let s=0;const b=y*W;for(let x=-r;x<=r;x++)s+=t[b+Math.max(0,Math.min(W-1,x))];for(let x=0;x<W;x++){o[b+x]=s/(2*r+1);s+=t[b+Math.min(W-1,x+r+1)]-t[b+Math.max(0,x-r)]}}}else{for(let x=0;x<W;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.max(0,Math.min(H-1,y))*W+x];for(let y=0;y<H;y++){o[y*W+x]=s/(2*r+1);s+=t[Math.min(H-1,y+r+1)*W+x]-t[Math.max(0,y-r)*W+x]}}}t=o}return t}
-function refineMask(d,W,H,A){const N=W*H,R=prepR(d,N),r=Math.max(3,Math.round(Math.max(W,H)*.03)),M=new Float32Array(N);for(let i=0;i<N;i++)M[i]=A[i]>.5?1:0;
+function refineMask(d,W,H,A){const N=W*H,R=prepR(d,N),r=Math.max(3,Math.round(Math.max(W,H)*.012)),M=new Float32Array(N);for(let i=0;i<N;i++)M[i]=A[i]>.5?1:0;
 const b=boxB(M,W,H,r),core=[],out=[];for(let i=0;i<N;i++){if(b[i]>.999)core.push(i);else if(b[i]<.001)out.push(i)}if(core.length<N*.01||out.length<N*.01)return null;
-const Cf=kmeans(R,subs(core,4000),6),Cb=kmeans(R,subs(out,4000),6),ds=subs(core,2000).map(p=>nd(R,p,Cf)).sort((u,v)=>u-v),tf=Math.max(45,2*ds[Math.floor(ds.length*.95)]);
-const L=new Uint8Array(N);for(let i=0;i<N;i++){if(b[i]>.999)L[i]=1;else if(b[i]>=.001){const f=nd(R,i,Cf);L[i]=f<tf&&f<nd(R,i,Cb)?1:0}}
-const st=new Int32Array(N),keep=new Uint8Array(N);let sp=0;for(const p of core){keep[p]=1;st[sp++]=p}
+const Cb=kmeans(R,subs(out,4000),6),ins=[];for(let i=0;i<N;i++)if(M[i])ins.push(i);const C6=kmeans(R,subs(ins,5000),6);
+/* Dunkler Saum aus dem Shopfoto: eine Farbe, die einen Großteil des Umrisses ausmacht, im Teil selbst aber selten ist und zu keiner anderen Farbe des Teils passt */
+const near=p=>{let b=0,bd=1e12;C6.forEach((c,k)=>{const dd=(R[p*3]-c[0])**2+(R[p*3+1]-c[1])**2+(R[p*3+2]-c[2])**2;if(dd<bd){bd=dd;b=k}});return b},e3=boxB(M,W,H,3),eh=C6.map(()=>0),ia=C6.map(()=>0);let ne=0,ni=0;
+for(const p of subs(ins,20000)){const k=near(p);ia[k]++;ni++;if(e3[p]<.999){eh[k]++;ne++}}
+const halo=C6.map((c,k)=>ne>50&&eh[k]>=.4*ne&&ia[k]<.15*ni&&C6.every((o,j)=>j===k||Math.hypot(c[0]-o[0],c[1]-o[1],c[2]-o[2])>70)),hs=halo.some(h=>h);
+const core2=hs?core.filter(p=>!halo[near(p)]):core,Cf=kmeans(R,subs(core2.length>N*.01?core2:core,4000),6),ds=subs(core2,2000).map(p=>nd(R,p,Cf)).sort((u,v)=>u-v),tf=Math.max(45,2*(ds[Math.floor(ds.length*.95)]||20));
+const L=new Uint8Array(N);for(let i=0;i<N;i++){if(hs&&M[i]&&halo[near(i)]){L[i]=0;continue}if(b[i]>.999)L[i]=1;else if(b[i]>=.001){const f=nd(R,i,Cf);L[i]=f<tf&&f<nd(R,i,Cb)?1:0}}
+const st=new Int32Array(N),keep=new Uint8Array(N);let sp=0;for(const p of core)if(L[p]){keep[p]=1;st[sp++]=p}
 while(sp){const k=st[--sp],x=k%W;const nb=[x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W];for(const q of nb)if(q>=0&&q<N&&L[q]&&!keep[q]){keep[q]=1;st[sp++]=q}}
 const ou=new Uint8Array(N);const push=k=>{if(!keep[k]&&!ou[k]){ou[k]=1;st[sp++]=k}};for(let x=0;x<W;x++){push(x);push((H-1)*W+x)}for(let y=0;y<H;y++){push(y*W);push(y*W+W-1)}
 while(sp){const k=st[--sp],x=k%W;if(x>0)push(k-1);if(x<W-1)push(k+1);if(k>=W)push(k-W);if(k<N-W)push(k+W)}
