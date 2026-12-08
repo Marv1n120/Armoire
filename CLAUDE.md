@@ -96,7 +96,7 @@ Teil antippen (Foto oder Name) öffnet Bearbeiten. Farbe, Größe, Marke als dre
 ## Speicher, Bot-Schutz, Update-Hinweis (gebaut 07.12.2026)
 - Fotos kleiner: Freisteller als WebP mit Transparenz (`alphaURL`, Erkennung zur Laufzeit in `WEBP`, sonst PNG; gemessen 42 statt 402 KB), weißer Grund JPEG .85, Drehen/Zuschneiden JPEG .8, Link-Import-Fotos 720 px, höchstens 4 weitere Fotos (`gal`). `shr` (Fotos verkleinern) erhält Transparenz bei PNG/WebP und verkleinert jetzt auch `gal`; `mem()` zählt `gal` mit. Ob iOS-Safari WebP erzeugen kann, ist auf dem Gerät zu prüfen, sonst bleibt es dort bei PNG.
 - Bot-Schutz: Cloudflare Turnstile, nur aktiv mit `turnstile` (Site Key) in `config.js`. `capTok()` lädt das Skript erst beim Anmelden, Widget unsichtbar (`appearance:"interaction-only"`, Kasten `.tsb` erscheint nur bei Bedarf), Token geht als `captchaToken` an `signInWithPassword`, `signUp`, `resetPasswordForEmail`. Datenschutz-Abschnitt "Schutz vor Bots" erscheint nur mit Key. Secret Key nur in Supabase (Attack Protection). Reihenfolge für Marvin: erst Site Key in config.js, dann Captcha in Supabase einschalten (SUPABASE.md Schritt 10).
-- Neue Version: Service Worker wird bei jeder Rückkehr in die App geprüft (`__swr.update()`); übernimmt ein neuer die Kontrolle (`controllerchange`, nicht bei der ersten Installation), erscheint oben "Neue Version da. Tippen zum Aktualisieren." (`#upd`, Handler `upd`). Dafür bei jeder Veröffentlichung den Cache-Namen in `sw.js` hochzählen (jetzt `armoire-v39`).
+- Neue Version: Service Worker wird bei jeder Rückkehr in die App geprüft (`__swr.update()`); übernimmt ein neuer die Kontrolle (`controllerchange`, nicht bei der ersten Installation), erscheint oben "Neue Version da. Tippen zum Aktualisieren." (`#upd`, Handler `upd`). Dafür bei jeder Veröffentlichung den Cache-Namen in `sw.js` hochzählen (jetzt `armoire-v40`).
 - Getestet mit Playwright (Turnstile-Attrappe: unsichtbar, mit Häkchen, Fehler; ohne Key kein Skript; Service-Worker-Update mit echtem SW; WebP) plus alle bisherigen Tests.
 
 ## Inspo: Erkennung und Google-Bildersuche (gebaut 08.12.2026)
@@ -162,3 +162,6 @@ Tests: Der Testserver auf Port 8765 darf nicht mehr gestartet werden. Die Tests 
 
 ## Fehleranalyse 08.12.2026
 Statische Prüfung (acorn): keine doppelten globalen Namen über beide Skriptblöcke, jedes `data-a` hat einen Handler. 33 Testskripte: keine App-Fehler gefunden.
+
+## Swipen passend zum Wetter (08.12.2026)
+`wxF()` baut den Filter aus Wetter (`wf`) und Anlass (`occF`), genutzt von `heute()` und neu `swQ()` (Swipen). Ohne Temperatur nur Anlass, bei Zuhause ohne Wetter und Jacke. Die Swipe-Warteschlange `Q` merkt sich Wetter/Anlass/Schalter (`Q.wk`) und wird bei Änderung neu erzeugt. Anzeige "Passend zu X°, Zustand", ohne Treffer "Keine neuen Outfits für dieses Wetter". `gen`: Wenn eine Jacke nötig ist (`needJ`) und keine farblich passt, wird trotzdem eine erlaubte genommen (gelbe Regenjacke zu blauer Jeans fiel vorher ganz weg). Test e2e/swx.js.
