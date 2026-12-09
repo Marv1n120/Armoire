@@ -1,5 +1,5 @@
 # Hält das kostenlose Supabase-Projekt wach: Supabase pausiert Projekte, die eine Woche nicht benutzt wurden.
-# Läuft zweimal pro Woche und stellt eine kleine Anfrage an die Datenbank (liest wegen der Zugriffsregeln nichts).
+# Läuft zweimal pro Woche und ruft die Datenbank-Funktion is_admin() auf (ohne Anmeldung erlaubt, Antwort "false", liest keine Daten).
 # Nutzt nur die öffentlichen Werte aus config.js. Von Hand starten: GitHub > Actions > "Supabase wach halten" > Run workflow.
 name: Supabase wach halten
 on:
@@ -18,6 +18,6 @@ jobs:
           URL=$(grep -o 'url: *"[^"]*"' config.js | sed 's/.*"\(.*\)"/\1/')
           KEY=$(grep -o 'key: *"[^"]*"' config.js | sed 's/.*"\(.*\)"/\1/')
           if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "config.js ohne Supabase-Zugang, nichts zu tun"; exit 0; fi
-          code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/records?select=id&limit=1" -H "apikey: $KEY")
-          echo "Antwort: $code"
-          if [ "$code" -ge 500 ] || [ "$code" = "000" ]; then exit 1; fi
+          code=$(curl -s -o antwort.txt -w "%{http_code}" -X POST "$URL/rest/v1/rpc/is_admin" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+          echo "Antwort: $code $(head -c 200 antwort.txt)"
+          if [ "$code" != "200" ]; then echo "Supabase hat nicht wie erwartet geantwortet. Ist das Projekt pausiert? Dann im Supabase-Dashboard auf Restore tippen."; exit 1; fi
