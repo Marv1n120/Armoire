@@ -363,7 +363,9 @@ const near=p=>{let b=0,bd=1e12;C6.forEach((c,k)=>{const dd=(R[p*3]-c[0])**2+(R[p
 for(const p of subs(ins,20000)){const k=near(p);ia[k]++;ni++;if(e3[p]<.999){eh[k]++;ne++}}
 const halo=C6.map((c,k)=>ne>50&&eh[k]>=.4*ne&&ia[k]<.15*ni&&C6.every((o,j)=>j===k||Math.hypot(c[0]-o[0],c[1]-o[1],c[2]-o[2])>70)),hs=halo.some(h=>h);
 const core2=hs?core.filter(p=>!halo[near(p)]):core,Cf=kmeans(R,subs(core2.length>N*.01?core2:core,4000),6),ds=subs(core2,2000).map(p=>nd(R,p,Cf)).sort((u,v)=>u-v),tf=Math.max(45,2*(ds[Math.floor(ds.length*.95)]||20));
-const L=new Uint8Array(N);for(let i=0;i<N;i++){if(hs&&M[i]&&halo[near(i)]){L[i]=0;continue}if(b[i]>.999)L[i]=1;else if(b[i]>=.001){const f=nd(R,i,Cf);L[i]=f<tf&&f<nd(R,i,Cb)?1:0}}
+/* kräftige Farbe, die es im Hintergrund nicht gibt (lila/grüne Streifen am Rand einer schwarzen Hose), bleibt auch, wenn sie im Inneren selten ist */
+const vivid=(i,dB)=>dB>60&&Math.max(R[i*3],R[i*3+1],R[i*3+2])-Math.min(R[i*3],R[i*3+1],R[i*3+2])>60;
+const L=new Uint8Array(N);for(let i=0;i<N;i++){if(hs&&M[i]&&halo[near(i)]){L[i]=0;continue}if(b[i]>.999)L[i]=1;else if(b[i]>=.001){const f=nd(R,i,Cf),dB=nd(R,i,Cb);L[i]=f<dB&&(f<tf||M[i]&&vivid(i,dB))?1:0}}
 const st=new Int32Array(N),keep=new Uint8Array(N);let sp=0;for(const p of core)if(L[p]){keep[p]=1;st[sp++]=p}
 while(sp){const k=st[--sp],x=k%W;const nb=[x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W];for(const q of nb)if(q>=0&&q<N&&L[q]&&!keep[q]){keep[q]=1;st[sp++]=q}}
 /* Hintergrund, der in die Maske hineinragt (Lücke zwischen Ärmel und Saum, Falten): von außen her alle Pixel entfernen, die klar Hintergrundfarbe haben. Nur, wenn das Teil selbst kaum Hintergrundfarbe hat (sonst z. B. weißes Shirt auf hellem Grund). */
@@ -391,15 +393,15 @@ if(cmp.length<N*.01&&cf>co*2&&fgl(cmp))for(const k of cmp)o[k]=1}return o};
 /* nur bei unruhigem Hintergrund (Teppich, Boden mit Muster, Schatten): Bildrand 5 %, typischer Abstand zur Randfarbe ab 6. Ruhige Shopfotos bleiben beim bisherigen Weg. */
 {const b=Math.max(2,Math.round(Math.min(W,H)*.05)),ri=[];for(let i=0;i<N;i+=2){const x=i%W,y=(i/W)|0;if(x<b||y<b||x>=W-b||y>=H-b)ri.push(i)}const md=[0,1,2].map(k=>{const v=ri.map(i=>F[i*3+k]).sort((u,w)=>u-w);return v[v.length>>1]}),dd=ri.map(i=>Math.hypot(F[i*3]-md[0],F[i*3+1]-md[1],F[i*3+2]-md[2])).sort((u,w)=>u-w);if(dd[dd.length>>1]<6)return null}
 let M=new Float32Array(N),a0=0;for(let i=0;i<N;i++){M[i]=A0[i]?1:0;a0+=M[i]}if(a0<N*.05||a0>N*.92)return null;
-let df=new Float32Array(N),db=new Float32Array(N),TL=10;const sure=i=>df[i]<TL*.6&&df[i]<db[i]*.5,fgl=c=>{/* Stück zurückholen nur, wenn es überwiegend Teilfarbe hat (nicht Teppich zwischen den Beinen) */let n=0;for(const k of c)if(df[k]<db[k])n++;return n>c.length*.5};
+let df=new Float32Array(N),db=new Float32Array(N),TL=10;/* kräftige Farbe, die es im Hintergrund nicht gibt (Streifen am Rand), gilt als Teil */const viv=i=>db[i]>40&&Math.hypot(F[i*3+1],F[i*3+2])>60,sure=i=>df[i]<TL*.6&&df[i]<db[i]*.5||A0[i]&&viv(i),fgl=c=>{/* Stück zurückholen nur, wenn es überwiegend Teilfarbe hat (nicht Teppich zwischen den Beinen) */let n=0;for(const k of c)if(df[k]<db[k])n++;return n>c.length*.5};
 for(let it=0;it<3;it++){const core=er(M,.05),out=di(M,.02),ci=[],oi=[];for(let i=0;i<N;i++){if(core[i])ci.push(i);else if(!out[i])oi.push(i)}if(ci.length<N*.02||oi.length<N*.02)return null;
 const Cf=kmeans(F,subs(ci,6000),8),Cb=kmeans(F,subs(oi,6000),8),Cf2=Cf.filter(c=>Cb.every(o=>Math.hypot(c[0]-o[0],c[1]-o[1],c[2]-o[2])>12)),CF=Cf2.length?Cf2:Cf;
 const ds=subs(ci,3000).map(p=>nd(F,p,CF)).sort((u,v)=>u-v),T=Math.max(10,(ds[Math.floor(ds.length*.95)]||10)*1.4);TL=T;
-const band=di(M,.03),deep=er(M,.12),M2=new Float32Array(N);for(let i=0;i<N;i++){if(band[i]&&!deep[i]){df[i]=nd(F,i,CF);db[i]=nd(F,i,Cb);M2[i]=df[i]<db[i]&&df[i]<T?1:0}else{M2[i]=M[i];df[i]=M[i]?0:1e3;db[i]=M[i]?1e3:0}}
+const band=di(M,.03),deep=er(M,.12),M2=new Float32Array(N);for(let i=0;i<N;i++){if(band[i]&&!deep[i]){df[i]=nd(F,i,CF);db[i]=nd(F,i,Cb);M2[i]=df[i]<db[i]&&(df[i]<T||M[i]&&viv(i))?1:0}else{M2[i]=M[i];df[i]=M[i]?0:1e3;db[i]=M[i]?1e3:0}}
 const Mm=maj(M2,.01);for(let i=0;i<N;i++)if(M[i]&&band[i]&&!deep[i]&&sure(i))Mm[i]=1;
 M=keepIn(M,fill(big(Mm,deep)))}
 /* schmale Ausläufer, deren Farbe nicht eindeutig zum Teil gehört */
-const O=di(er(M,.03),.03),Mp=M.slice();for(let i=0;i<N;i++)if(M[i]&&!O[i]&&df[i]>db[i]*.6)M[i]=0;{const m1=maj(M,.006);for(let i=0;i<N;i++)if(M[i]&&sure(i))m1[i]=1;M=keepIn(Mp,fill(big(m1)))}
+const O=di(er(M,.03),.03),Mp=M.slice();for(let i=0;i<N;i++)if(M[i]&&!O[i]&&df[i]>db[i]*.6&&!viv(i))M[i]=0;{const m1=maj(M,.006);for(let i=0;i<N;i++)if(M[i]&&sure(i))m1[i]=1;M=keepIn(Mp,fill(big(m1)))}
 /* kleine Einbuchtungen (Etikett am Ausschnitt) schließen, wenn sie fast rundum vom Teil umgeben sind */
 {const C=er(di(M,.03),.03),lab=new Int32Array(N);let id=0;for(let i=0;i<N;i++){if(!C[i]||M[i]||lab[i])continue;id++;const cmp=[i];lab[i]=id;let h=0,cf=0,co=0;while(h<cmp.length){const k=cmp[h++],x=k%W;for(const q of[x>0?k-1:-1,x<W-1?k+1:-1,k-W,k+W]){if(q<0||q>=N){co++;continue}if(M[q])cf++;else if(C[q]){if(!lab[q]){lab[q]=id;cmp.push(q)}}else co++}}if(cmp.length<a0*.01&&cf>co*3&&fgl(cmp))for(const k of cmp)M[k]=1}}
 let a1=0;for(let i=0;i<N;i++)a1+=M[i];if(a1<a0*.6||a1>a0*1.25)return null;const o=new Uint8Array(N);for(let i=0;i<N;i++)o[i]=M[i];return o}
