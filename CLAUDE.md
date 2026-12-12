@@ -6,8 +6,8 @@ Besitzer: Marvin. Sprache der App und aller Antworten: Deutsch. Mobile-first, wi
 - Eine Datei: `index.html` (HTML, CSS, Vanilla JS, kein Build). Zusatz: `manifest.json`, `sw.js`, `icon.svg`, `config.js` (Supabase-Zugang), `vendor/supabase.js` (supabase-js 2.120.0 UMD, lokal statt CDN, damit offline gecacht), `supabase/*.sql`.
 - Zustand: Objekt `S`, gespeichert in IndexedDB (db "kl", store "kv", key "state"). Bilder als base64-Data-URLs (verkleinert per Canvas `shrink`).
 - UI: Event-Delegation über `data-a` / `data-v`, Handler in der Map `H`. Tabs: schrank, swipe (Outfits), me (Anprobe), insp, wish. Menü "···" für Extras und Einstellungen.
-- Theme: `data-theme` + CSS-Variablen. Hell = "Atelier" (Prada-clean), Dunkel = "Gold Haze". Ein einziger Umschalter, der den aktuellen Modus zeigt, kein "Auto".
-- Logo: Schriftzug "armoire" (Italiana, Chrom/gebürstetes Metall, Glanz-Animation `glint2`), klein, schriftförmig.
+- Theme: `data-theme` + CSS-Variablen, Dunkel-Varianten über `data-skin`. Hell = "Atelier" (Prada-clean), Dunkel = "Glut" (siehe Abschnitt Designs). Ein einziger Umschalter (Mond/Sonne), der den aktuellen Modus zeigt.
+- Logo: Schriftzug "armoire" (Italiana), mittig im Kopf, flach in einer Farbe (`--lgc`), im Dunkeln leicht leuchtend (`--lgg`). Kein Chrom mehr.
 
 ## Regeln von Marvin
 - Keine Emojis, ausnahmslos außer der Wolke beim Wetter.
@@ -96,7 +96,7 @@ Teil antippen (Foto oder Name) öffnet Bearbeiten. Farbe, Größe, Marke als dre
 ## Speicher, Bot-Schutz, Update-Hinweis (gebaut 07.12.2026)
 - Fotos kleiner: Freisteller als WebP mit Transparenz (`alphaURL`, Erkennung zur Laufzeit in `WEBP`, sonst PNG; gemessen 42 statt 402 KB), weißer Grund JPEG .85, Drehen/Zuschneiden JPEG .8, Link-Import-Fotos 720 px, höchstens 4 weitere Fotos (`gal`). `shr` (Fotos verkleinern) erhält Transparenz bei PNG/WebP und verkleinert jetzt auch `gal`; `mem()` zählt `gal` mit. Ob iOS-Safari WebP erzeugen kann, ist auf dem Gerät zu prüfen, sonst bleibt es dort bei PNG.
 - Bot-Schutz: Cloudflare Turnstile, nur aktiv mit `turnstile` (Site Key) in `config.js`. `capTok()` lädt das Skript erst beim Anmelden, Widget unsichtbar (`appearance:"interaction-only"`, Kasten `.tsb` erscheint nur bei Bedarf), Token geht als `captchaToken` an `signInWithPassword`, `signUp`, `resetPasswordForEmail`. Datenschutz-Abschnitt "Schutz vor Bots" erscheint nur mit Key. Secret Key nur in Supabase (Attack Protection). Reihenfolge für Marvin: erst Site Key in config.js, dann Captcha in Supabase einschalten (SUPABASE.md Schritt 10).
-- Neue Version: Service Worker wird bei jeder Rückkehr in die App geprüft (`__swr.update()`); übernimmt ein neuer die Kontrolle (`controllerchange`, nicht bei der ersten Installation), erscheint oben "Neue Version da. Tippen zum Aktualisieren." (`#upd`, Handler `upd`). Dafür bei jeder Veröffentlichung den Cache-Namen in `sw.js` hochzählen (jetzt `armoire-v52`).
+- Neue Version: Service Worker wird bei jeder Rückkehr in die App geprüft (`__swr.update()`); übernimmt ein neuer die Kontrolle (`controllerchange`, nicht bei der ersten Installation), erscheint oben "Neue Version da. Tippen zum Aktualisieren." (`#upd`, Handler `upd`). Dafür bei jeder Veröffentlichung den Cache-Namen in `sw.js` hochzählen (jetzt `armoire-v53`).
 - Getestet mit Playwright (Turnstile-Attrappe: unsichtbar, mit Häkchen, Fehler; ohne Key kein Skript; Service-Worker-Update mit echtem SW; WebP) plus alle bisherigen Tests.
 
 ## Inspo: Erkennung und Google-Bildersuche (gebaut 08.12.2026)
@@ -224,3 +224,9 @@ Marvins Freundin fand in armoire keine Anmeldung (nur über "···" › Konto).
 
 ## Helle Streifen auf hellem Boden (12.12.2026)
 Marvins schwarze Adidas-Shorts mit hellgrauen Streifen auf hellen Fliesen: Streifen fehlten, seitlich blieben Bodenreste (Mittel/Stark). Ursache: Die Rand-Regel (Umrandung im Shopfoto) hielt die schmalen Streifen für einen Rand und nahm den alten Weg. Jetzt gilt das Hinzugekommene nur als Rand, wenn es schmal ist UND rundherum läuft: dickere Teile davon (um 0,5 % verkleinert) müssen nach Vergrößern um 1,5 % mind. 90 % des alten Umrisses berühren (grüner Pullover 100 %, Shorts 66 %, Peso-Shirt 69 %). Außerdem darf die Nacharbeit (`refineMask`) beim Modellweg nur noch im Randband (0,6 % der Bildgröße) wegnehmen, keine tiefen Kerben. Testbild scratchpad/sh4/a640.jpg, cmpall.js jetzt 21 Bilder, Rest unverändert.
+
+## Designs wählbar (12.12.2026)
+Marvin fand Schwarz-Gold nicht mehr cool. Entwürfe auf dem Design-Board (Artifact CzkAUsWKMULxYSasuDSBAi, Seiten "Dunkel mit Verlauf", "Dunkel, Runde 2", "Weitere Designs", "Runde 1"). Gewählt: dunkle Farbverläufe mit Leuchten. Standard-Dunkel = Glut (Braun-Rot), Extras Polarlicht (Mint/Blau/Violett), Abendrot (Violett-Rosa), Bernstein (Braun-Gold). Sonnenaufgang und Tiefsee nicht genommen.
+- `S.skin` (synchron, Standard "glut"), `DSK` (Name, Statusleistenfarbe, Vorschau-Verlauf), `skin()`. `theme()` setzt `data-theme` und bei Dunkel `data-skin`, passt `meta theme-color` an. Verläufe und Leuchten über `--haze` (body::before), Knopf-Leuchten `--glo`.
+- Einstellungen › Design (`dsgCard`, Handler `dsk`): Hell, Dunkel (Glut), Polarlicht, Abendrot, Bernstein als Vorschau-Kacheln. Der Knopf oben (`th`, Mond/Sonne) wechselt Hell und das gewählte Dunkel.
+- Kopf als Raster (Wetter links, Logo mittig, `.hr` rechts mit Umschalter und Menü). Gold Haze wird nicht mehr benutzt (alte CSS-Regeln stehen noch, werden von den Skins überschrieben). manifest.json Farben #120806. Test e2e/dsg.js.
