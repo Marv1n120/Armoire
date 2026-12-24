@@ -230,3 +230,6 @@ Marvin fand Schwarz-Gold nicht mehr cool. Entwürfe auf dem Design-Board (Artifa
 - `S.skin` (synchron, Standard "glut"), `DSK` (Name, Statusleistenfarbe, Vorschau-Verlauf), `skin()`. `theme()` setzt `data-theme` und bei Dunkel `data-skin`, passt `meta theme-color` an. Verläufe und Leuchten über `--haze` (body::before), Knopf-Leuchten `--glo`.
 - Einstellungen › Design (`dsgCard`, Handler `dsk`): Hell, Dunkel (Glut), Polarlicht, Abendrot, Bernstein als Vorschau-Kacheln. Der Knopf oben (`th`, Mond/Sonne) wechselt Hell und das gewählte Dunkel.
 - Kopf als Raster (Wetter links, Logo mittig, `.hr` rechts mit Umschalter und Menü). Gold Haze wird nicht mehr benutzt (alte CSS-Regeln stehen noch, werden von den Skins überschrieben). manifest.json Farben #120806. Test e2e/dsg.js.
+
+## Fixum: dritte App mit demselben Konto (24.12.2026)
+Fixum (Finanzübersicht, Repo Marv1n120/Fixum) nutzt dasselbe Supabase-Projekt, eigene Tabelle `fixum_records`. Kein Datenaustausch mit armoire. Konto löschen in armoire löscht auch Fixum (Text und Datenschutz ergänzt).
