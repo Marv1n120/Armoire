@@ -248,3 +248,10 @@ Marvin: Die App fragte bei jedem Öffnen nach dem Standort (iOS merkt sich die E
 
 ## Falten glätten (27.12.2026)
 Marvin wollte Fotos "wie aus dem Shop". Teil-Formular › Hintergrund: Chip "Falten glätten" (`smt`, danach "Falten geglättet", noch mal tippen = rückgängig). `smooth(src)` auf dem Gerät, ohne KI, bis 1200 px: Stoffpixel weich gewichtet (Farbanteil nahe der Hauptfarbe, sehr hell/dunkel = Druck ausgenommen), Schattierung per normierter Unschärfe (`boxB` dreifach, Radius 0,6 % bzw. 3 %), Bild durch die Schattierung geteilt (Druck nur 0,88 bis 1,14), Stoffstruktur leicht beruhigt. Freisteller bleiben durchsichtig (`alphaURL`), sonst JPEG .88. Zustand `pend.sm`/`it.sm`, vorheriges Bild in `SMV`; nach Neuöffnen macht Rückgängig `bgApply` aus dem Original. Mit `sm` wird `it.orig` auch bei `cut 0` gespeichert. `bgApply` (Hintergrund wechseln, Drehen, Stärke) hebt das Glätten auf. Form und Saum bleiben, echtes Shopfoto bräuchte bezahlte Bild-KI. Test e2e/glatt.js (Foto scratchpad/glatt/shirt.png, ca. 0,5 s).
+
+## Getragen-Verlauf und Schrank in Zahlen (30.12.2026)
+Marvin wählte aus den Vorschlägen den Verlauf und die Statistik ("Eingelagert" ausdrücklich nicht).
+- `wear` (Trage ich heute) schreibt jetzt zusätzlich `S.wlog` = [{d:"JJJJ-MM-TT" (lokales Datum, `wlDk`), ids}], neuester zuerst, ein Eintrag je Tag (erneutes Tragen am selben Tag ersetzt ihn), max. 400, synchron als `k/wlog`. Knopf "Trage ich heute" jetzt auch bei Gespeichert und in der Anprobe.
+- Extras › "Getragen" (`ex="g"`, `wlView`): Tage mit Mini-Fotos (`wlThumb`, antippen = Bearbeiten), "Heute"/"Gestern"/Datum (`wlLab`), "entfernen" (`wgdel`, Rückfrage), Pille "Genau so schon vor n Tagen getragen" (gleiche Teile innerhalb 14 Tagen), Zähler der letzten 30 Tage.
+- Extras › "In Zahlen" (`ex="z"`, `zView`, Balken `zBar`): Teile, Farben, Marken, Wäsche; letzte 30 Tage (Tage eingetragen, x von y Teilen getragen); Kategorien, Farben (Farbpunkt aus `COLS`), Marken (Top 8, "ohne Marke"); am meisten getragen (365 Tage, `wlCnt`); am längsten nicht getragen (`age`, ab 7 Tagen, ohne Wäsche). Keine Preise/Kosten pro Tag.
+- Test e2e/wlog.js.
